@@ -1,6 +1,6 @@
 # Lich Lord: Idle Undead
 
-A dark pixel-art idle game. Raise undead, cast spells, merge your army through ten grades, rebirth for souls, and push the Crimson Order back forever.
+A dark, glowing idle game. Raise undead, cast spells, merge your army through ten grades, rebirth for souls, and push the Crimson Order back forever.
 
 ## Getting the APK
 

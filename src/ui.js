@@ -119,7 +119,7 @@ SCREENS.shop=()=>{
  for(const p of PKGS){const own=S.pk[p.k];const free=p.k==='pact'&&S.best>=60&&!own;
   h+=`<div class="li"><div class="ii">${ic(p.ic)}</div><div class="tx"><b>${p.n}</b><span>${p.d}</span></div>${own?'<span class="gt">Owned</span>':`<button class="pbtn ${free?'go':S.gems>=p.c?'gold':'off'}" onclick="buyPkg('${p.k}')">${free?'Claim':ic('gem')+' '+p.c}</button>`}</div>`;}
  h+=`</div></div><div class="sec"><h4>Lich Skins</h4><div class="grid" style="grid-template-columns:repeat(3,1fr)">`;
- SKINS.forEach((s,i)=>{const own=S.skins.includes(i);h+=`<div style="text-align:center"><div class="it" style="--gc:${s.P};--gc2:${s.d}" onclick="skin(${i})"><img class="px" src="${LICH_SKINS[i].toDataURL()}"></div><div style="font-size:11px;margin-top:3px">${s.n}</div><div style="font-size:12px">${S.skin===i?'<span class="gt">Worn</span>':own?'Tap to wear':ic('gem')+' '+s.cost}</div></div>`;});
+ SKINS.forEach((s,i)=>{const own=S.skins.includes(i);h+=`<div style="text-align:center"><div class="it" style="--gc:${s.P};--gc2:${s.d}" onclick="skin(${i})"><img class="px" src="${skinURL(i)}"></div><div style="font-size:11px;margin-top:3px">${s.n}</div><div style="font-size:12px">${S.skin===i?'<span class="gt">Worn</span>':own?'Tap to wear':ic('gem')+' '+s.cost}</div></div>`;});
  h+='</div></div>';return {t:'Shop',sub:'Gems: '+fmt(S.gems),h};
 };
 function buyPkg(k){const p=PKGS.find(x=>x.k===k);if(S.pk[k])return;const free=k==='pact'&&S.best>=60;if(!free){if(S.gems<p.c){toast('Not enough gems');return;}S.gems-=p.c;}S.pk[k]=true;if(k==='auto')S.au=true;if(k==='cast')S.ac=true;if(k==='merge')S.am={u:true,s:true,p:true};toast(p.n+' unlocked!');vib(30);UI.rr();}
