@@ -251,18 +251,22 @@ rat:{w:11,h:6,f(c,K){
 };
 // ---- Baking ----
 const SPR={};
+function artH(name,sc=1){const A=ART[name];return A.h*(A.ws||1)*sc;}
 function getSpr(name,sc=1,skin=0){
  const key=name+'|'+sc+'|'+(name==='lich'?skin:0);if(SPR[key])return SPR[key];
- const A=ART[name];const K=Math.max(1,SC*sc);const pad=3;
+ const A=ART[name];
+ if(A.ws){const K=PD*A.ws*sc;const P=pixelize(A,K);const fl=document.createElement('canvas');fl.width=P.c.width;fl.height=P.c.height;const y=fl.getContext('2d');y.drawImage(P.c,0,0);y.globalCompositeOperation='source-atop';y.fillStyle='rgba(255,250,235,0.92)';y.fillRect(0,0,fl.width,fl.height);
+  return SPR[key]={c:P.c,f:fl,px:true,ax:(A.w/2+P.pad)*K/PD,ay:(A.h+P.pad+P.top)*K/PD,dw:P.c.width/PD,dh:P.c.height/PD};}const K=Math.max(1,SC*sc);const pad=3;
  const cw=Math.ceil((A.w+pad*2)*K),chh=Math.ceil((A.h+pad*2)*K);
- const c=document.createElement('canvas');c.width=cw;c.height=chh;const x=c.getContext('2d');x.scale(K,K);x.translate(pad,pad);A.f(x,K,{skin:SKINS[skin]});
+ const c=document.createElement('canvas');c.width=cw;c.height=chh;const x=c.getContext('2d');x.scale(K,K);x.translate(pad,pad);if(typeof _ac!=='undefined')_ac=x;A.f(x,K,{skin:SKINS[skin]});
  const fl=document.createElement('canvas');fl.width=cw;fl.height=chh;const y=fl.getContext('2d');y.drawImage(c,0,0);y.globalCompositeOperation='source-atop';y.fillStyle='rgba(255,250,235,0.9)';y.fillRect(0,0,cw,chh);
  return SPR[key]={c,f:fl,w:A.w,h:A.h,pad,K};
 }
 function clearSprCache(){for(const k in SPR)delete SPR[k];}
 // sprite thumbnails for UI (data URLs)
-function sprURL(name,px=72,skin=0){const A=ART[name];const c=document.createElement('canvas');c.width=px;c.height=px;const x=c.getContext('2d');const K=px/(Math.max(A.w,A.h)+2);
- x.translate((px-A.w*K)/2,(px-A.h*K)/2);x.scale(K,K);A.f(x,K,{skin:SKINS[skin]});return c.toDataURL();}
+function sprURL(name,px=72,skin=0){const A=ART[name];
+ if(A.ws){const P2=pixelize(A,px*0.98/Math.max(A.w+4,A.h+8));const c2=document.createElement('canvas');c2.width=c2.height=px;const x2=c2.getContext('2d');x2.imageSmoothingEnabled=false;const z=Math.max(1,Math.floor(px/Math.max(P2.c.width,P2.c.height)));const ww=P2.c.width*z,hh=P2.c.height*z;x2.drawImage(P2.c,(px-ww)/2,(px-hh)/2,ww,hh);return c2.toDataURL();}const c=document.createElement('canvas');c.width=px;c.height=px;const x=c.getContext('2d');const K=px/(Math.max(A.w,A.h)+2);
+ x.translate((px-A.w*K)/2,(px-A.h*K)/2);x.scale(K,K);if(typeof _ac!=='undefined')_ac=x;A.f(x,K,{skin:SKINS[skin]});return c.toDataURL();}
 // soft glow dot cache
 const DOTS={};
 function dot(col){if(DOTS[col])return DOTS[col];const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');const g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'#ffffff');g.addColorStop(0.18,col);g.addColorStop(0.5,col.length===7?col+'55':col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,32,32);return DOTS[col]=c;}

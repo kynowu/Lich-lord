@@ -1,7 +1,7 @@
 // ===== Smooth renderer (world units, drawn at full device resolution) =====
 function biome(){const st=W.mode==='main'?S.stage:W.mode==='lvl'?S.lvl:W.mode==='wave'?Math.max(1,W.wave):1;
  if(W.mode==='wb')return BIOMES[2];if(W.mode==='bl')return BIOMES[4];return BIOMES[Math.floor((st-1)/10)%BIOMES.length];}
-const SKIN_URL={};function skinURL(i){return SKIN_URL[i]||(SKIN_URL[i]=sprURL('lich',96,i));}
+const SKIN_URL={};function skinURL(i){if(SKIN_URL[i])return SKIN_URL[i];const s=SHEETS.lich;if(s&&s.ready){const c=document.createElement('canvas');c.width=s.cw;c.height=s.ch;c.getContext('2d').drawImage(sheetSkin(s,i),0,0,s.cw,s.ch,0,0,s.cw,s.ch);return SKIN_URL[i]=c.toDataURL();}return sprURL('lich',96,i);}
 function hexRgb(h){const n=parseInt(h.slice(1),16);return `${n>>16&255},${n>>8&255},${n&255}`;}
 function rgba(h,a){return `rgba(${hexRgb(h)},${a})`;}
 // ---------- Backgrounds (cached per biome) ----------
@@ -71,6 +71,8 @@ function deco(m,b,x,y,R){
 // ---------- Sprite drawing ----------
 function spr(name,x,y,o={}){ // bottom-center anchored, world units
  const sc=o.sc||1;const s=getSpr(name,sc,name==='lich'?S.skin:0);
+ if(s.px){w.save();w.imageSmoothingEnabled=false;w.translate(x-W.cam,y);if(o.rot)w.rotate(o.rot);if(o.flip)w.scale(-1,1);if(o.sy||o.sx)w.scale(o.sx||1,o.sy||1);const a0=o.a!=null?o.a:1;w.globalAlpha=a0;
+  if(o.flash&&o.flashA==null){w.drawImage(s.f,-s.ax,-s.ay,s.dw,s.dh);}else{w.drawImage(s.c,-s.ax,-s.ay,s.dw,s.dh);if(o.flash){w.globalAlpha=a0*o.flashA;w.drawImage(s.f,-s.ax,-s.ay,s.dw,s.dh);}}w.restore();return;}
  const ww=(s.w+s.pad*2)*sc,hh=(s.h+s.pad*2)*sc;const img=o.flash?s.f:s.c;
  w.save();w.translate(x-W.cam,y);if(o.rot)w.rotate(o.rot);if(o.flip)w.scale(-1,1);if(o.sy||o.sx)w.scale(o.sx||1,o.sy||1);
  if(o.a!=null)w.globalAlpha=o.a;
@@ -127,7 +129,7 @@ function render(){
   if(e.k==='ring'||e.k==='nova'){const a=Math.max(0,e.l/(e.k==='nova'?0.7:0.4));const c=e.c||'#8dff6e';
    w.strokeStyle=c;w.globalAlpha=a*0.35;w.lineWidth=e.k==='nova'?6:2.2;w.beginPath();w.arc(e.x-W.cam,e.y,e.r,0,7);w.stroke();
    w.globalAlpha=a;w.lineWidth=e.k==='nova'?1.6:0.6;w.stroke();}
-  if(e.k==='beam'&&e.f){const x0=W.lich.x-W.cam+9,y0=W.lich.y-27,x1=e.f.x-W.cam,y1=e.f.y-ART[e.f.spr].h*(e.f.sc||1)*0.55;const path=()=>{w.beginPath();w.moveTo(x0,y0);for(let k=1;k<=10;k++){const t=k/10;w.lineTo(x0+(x1-x0)*t,y0+(y1-y0)*t+Math.sin(T*28+k*1.3)*1.4*Math.sin(t*Math.PI));}};
+  if(e.k==='beam'&&e.f){const x0=W.lich.ox!=null?W.lich.ox-W.cam:W.lich.x-W.cam+9,y0=W.lich.oy!=null?W.lich.oy:W.lich.y-27,x1=e.f.x-W.cam,y1=e.f.y-artH(e.f.spr,e.f.sc||1)*0.55;const path=()=>{w.beginPath();w.moveTo(x0,y0);for(let k=1;k<=10;k++){const t=k/10;w.lineTo(x0+(x1-x0)*t,y0+(y1-y0)*t+Math.sin(T*28+k*1.3)*1.4*Math.sin(t*Math.PI));}};
    w.lineCap='round';path();w.globalAlpha=0.3;w.strokeStyle='#8dff6e';w.lineWidth=4;w.stroke();w.globalAlpha=0.8;w.lineWidth=1.4;w.stroke();w.globalAlpha=1;w.strokeStyle='#f0fff0';w.lineWidth=0.5;w.stroke();glow(e.f.x,y1,5,'#8dff6e',0.8);}
   if(e.k==='slash'){const a=e.l/e.m;w.globalAlpha=a;w.strokeStyle='#ff8a9a';w.lineWidth=1.6*a+0.3;w.lineCap='round';w.beginPath();w.arc(e.x-W.cam,e.y,8,-1.2,1.2);w.stroke();w.strokeStyle='#ffffff';w.lineWidth=0.4;w.stroke();}
   if(e.k==='clang'){glow(e.x,e.y,2.2,'#ffe7b8',e.l/e.m);}
@@ -143,7 +145,7 @@ function render(){
  for(const c of W.coins){const x=c.x-W.cam,y=c.y;E(w,x,y,1.1,1.1,lg(w,0,y-1,0,y+1,'#fff1a8','#c08a24'),0.25);}
  w.globalCompositeOperation='lighter';for(const c of W.coins)glow(c.x,c.y,2,'#f2cf68',0.5);w.globalCompositeOperation='source-over';
  // hp bars
- for(const f of W.foes){if(f.dead||f.boss||f.hp>=f.max)continue;const h=ART[f.spr].h*f.sc,x=f.x-W.cam-6,y=f.y-h-3.4;
+ for(const f of W.foes){if(f.dead||f.boss||f.hp>=f.max)continue;const h=artH(f.spr,f.sc),x=f.x-W.cam-6,y=f.y-h-3.4;
   w.fillStyle='rgba(7,4,12,0.85)';rr(x-0.5,y-0.5,13,2.6,1.2);w.fillStyle='#3a1018';rr(x,y,12,1.6,0.8);w.fillStyle=f.cap?'#ffcf4a':'#ff4a5a';rr(x,y,Math.max(0.8,12*f.hp/f.max),1.6,0.8);}
  if(W.flash>0){w.fillStyle=`rgba(210,255,210,${W.flash*0.5})`;w.fillRect(-10,-10,WW+20,WH+20);}
  // device-res overlay: texts & banner
@@ -164,10 +166,11 @@ function fog(BG,par,y,a){const n=S.set.eco?2:4;for(let i=0;i<n;i++){const span=W
 function drawLich(){const L=W.lich;const sk=SKINS[S.skin];const fl=Math.sin(T*2.2)*0.8;const walking=W.walkLeft>0||(L.walk&&L.lastX!==L.x);L.lastX=L.x;
  w.globalCompositeOperation='lighter';w.globalAlpha=0.35+Math.sin(T*2)*0.08;w.drawImage(dot(sk.g),L.x-W.cam-14,L.y-4,28,8);w.globalAlpha=1;w.globalCompositeOperation='source-over';
  shadow(L.x,L.y+0.4,6);
- const sway=walking?Math.sin(T*8)*0.04:Math.sin(T*1.6)*0.015;
- spr('lich',L.x,L.y-2.5+fl,{rot:sway,sy:1+Math.sin(T*2.2+1)*0.012});
- const ox=L.x+9.1,oy=L.y-2.5+fl-26.7;
- w.globalCompositeOperation='lighter';glow(ox,oy,4+(L.cast>0?5:0)+Math.sin(T*5)*0.6,sk.g,0.7);w.globalCompositeOperation='source-over';
+ const sway=walking?Math.sin(T*8)*0.04:Math.sin(T*1.6)*0.015;let ox=L.x+9.1,oy=L.y-2.5+fl-26.7;
+ if(SHEETS.lich.ready){const s=SHEETS.lich,u=s.units/s.figH;let an='idle',t=T*6;if(L.cast>0){an='cast';t=(0.45-L.cast)/0.45*5;}else if(walking){an='walk';t=T*9;}
+  drawSheet('lich',an,Math.min(t,an==='cast'?4.99:1e9),L.x,L.y+0.5);ox=L.x+(s.orb[0]-s.cw/2)*u;oy=L.y+0.5-(s.foot-s.orb[1])*u;}
+ else spr('lich',L.x,L.y-2.5+fl,{rot:sway,sy:1+Math.sin(T*2.2+1)*0.012});
+ L.ox=ox;L.oy=oy;w.globalCompositeOperation='lighter';glow(ox,oy,4+(L.cast>0?5:0)+Math.sin(T*5)*0.6,sk.g,0.7);w.globalCompositeOperation='source-over';
  if(Math.random()<0.35)part(ox+rng(-1,1),oy,{vy:rng(-14,-6),vx:rng(-3,3),c:sk.g,l:0.7,m:0.7,glow:true,s:0.8});
  if(Math.random()<0.2)part(L.x+rng(-8,8),L.y-rng(0,3),{vy:rng(-8,-3),vx:rng(-2,2),c:sk.P,l:1.2,m:1.2,glow:true,s:1});
 }
@@ -176,7 +179,7 @@ function drawUnit(u){const k=u.U.kind;const ghost=k==='pierce'||k==='scream';
  const lunge=u.anim>0&&u.melee?Math.sin(u.anim/0.18*Math.PI)*3:0;const recoil=u.anim>0&&!u.melee?-Math.sin(u.anim/0.2*Math.PI)*1:0;
  shadow(u.x,u.y+0.4,ghost?3:4);
  const squash=u.anim>0?1-Math.sin(u.anim/0.2*Math.PI)*0.06:1+Math.sin(T*2.5+u.ph)*0.015;
- spr(u.U.spr,u.x+lunge+recoil,u.y-bob+float,{sy:squash,sx:2-squash,rot:u.moving?Math.sin(T*10+u.ph)*0.06:0});
+ spr(u.U.spr,u.x+lunge+recoil,u.y-bob+float,{sy:squash,sx:2-squash,rot:u.moving?Math.sin(T*10+u.ph)*0.06:0,a:ghost?0.9:1});
  if(ghost&&Math.random()<0.15)part(u.x+rng(-3,3),u.y-4+float,{vy:rng(4,10),c:k==='pierce'?'#9ee8ff':'#c7b6ff',l:0.6,m:0.6,glow:true,s:0.8});
  if(W.bonusT===u.t&&Math.random()<0.25)part(u.x+rng(-4,4),u.y-rng(4,14),{vy:-10,c:'#ffe066',l:0.6,m:0.6,glow:true});}
 function drawPet(p){const P=PETS[p.t];const fly=P.spr==='crow'||P.spr==='bat'||P.spr==='owl';const y=p.y-(fly?14+Math.sin(T*4+p.ph)*2.5:Math.abs(Math.sin(T*9+p.ph))*1.2);
@@ -185,11 +188,11 @@ function drawFoe(f){
  const walk=f.walk&&!f.dead&&f.root<=0;
  if(f.dead){const k=Math.max(0,f.dieT/0.35);spr(f.spr,f.x,f.y,{flip:true,flash:true,sc:f.sc,a:k,sy:0.6+k*0.4,sx:1+(1-k)*0.3});return;}
  shadow(f.x,f.y+0.4,5*f.sc);
- if(f.boss){const fl=Math.sin(T*1.5)*1.4;const h=ART[f.spr].h*f.sc;
+ if(f.boss){const fl=Math.sin(T*1.5)*1.4;const h=artH(f.spr,f.sc);
   w.globalCompositeOperation='lighter';glow(f.x,f.y-h*0.55+fl,h*0.75,f.tint||'#ffe7a0',0.35);w.globalCompositeOperation='source-over';
-  spr(f.spr,f.x,f.y+fl,{flip:true,flash:f.flash>0,sc:f.sc,sy:1+Math.sin(T*1.5)*0.01});
+  spr(f.spr,f.x,f.y+fl,{flip:true,flash:f.flash>0,flashA:0.28,sc:f.sc,sy:1+Math.sin(T*1.5)*0.01});
   if(Math.random()<0.4)part(f.x+rng(-22,22),f.y-rng(10,h),{vy:-10,c:f.tint||'#ffe7a0',l:0.9,m:0.9,glow:true,s:1});return;}
  const step=walk?Math.sin(f.walk*10+f.ph):0;const sw=f.swing>0.9?-2.5*Math.sin((f.swing-0.9)/0.3*Math.PI):0;
- spr(f.spr,f.x+sw,f.y-Math.abs(step)*0.9,{flip:true,flash:f.flash>0,sc:f.sc,rot:step*0.05+(f.flash>0?-0.08:0)});
+ spr(f.spr,f.x+sw,f.y-Math.abs(step)*0.9,{flip:true,flash:f.flash>0,flashA:0.6,sc:f.sc,rot:step*0.05+(f.flash>0?-0.08:0)});
  if(f.root>0&&Math.random()<0.25)part(f.x+rng(-4,4),f.y-2,{vy:-6,c:'#b48aff',l:0.5,m:0.5,glow:true});
 }

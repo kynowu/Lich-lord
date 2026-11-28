@@ -32,7 +32,7 @@ function frame(ts){
 function applyOffline(){const o=offlineProgress();if(o&&o.coins>0){if(W.mode==='main')startMode('main');UI.open('offline',o);}}
 function boot(){
  const had=loadState();
- resize();bakeIcons();addEventListener('resize',()=>{resize();if(W.mode==='main'){W.lich.y=GY;buildSquad();}});
+ resize();bakeIcons();loadSheets();addEventListener('resize',()=>{resize();if(W.mode==='main'){W.lich.y=GY;buildSquad();}});
  UI.init();startMode('main');
  if(had)applyOffline();else{setTimeout(()=>UI.open('intro'),900);}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)saveState();else{if(W.mode==='main')applyOffline();checkUpdate();}});

@@ -57,7 +57,7 @@ nova(c,K){c.save();c.shadowColor='#8dff6e';c.shadowBlur=6*K;c.lineWidth=1.4;c.st
 const ICON={};
 function bakeIcons(){
  for(const n in ICON_DRAW){const px=64;const c=document.createElement('canvas');c.width=c.height=px;const x=c.getContext('2d');const K=px/16;x.scale(K,K);ICON_DRAW[n](x,K);ICON[n]=c.toDataURL();}
- for(const n in ART){ICON['s_'+n]=sprURL(n,n==='colossus'||n==='seraph'?160:80);}
+ for(const n in ART){ICON['s_'+n]=sprURL(n,n==='colossus'||n==='seraph'?160:96);}
 }
 const SPELL_IC=['bolt','spikes','corpse','raise','drain','hands','swarm','nova'];
 function ic(n,cls=''){return `<img class="ic ${cls}" src="${ICON[n]}">`;}

@@ -20,7 +20,7 @@ function resize(){
 // ---------- Particles & texts ----------
 function part(x,y,o){const lim=S.set.eco?140:380;if(W.parts.length>lim)return;W.parts.push(Object.assign({x,y,vx:0,vy:0,l:0.6,m:0.6,c:'#fff',s:1,g:0,glow:false,dr:0.98},o));}
 function burst(x,y,c,n,sp=40,glow=true,g=60){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=rng(sp*0.3,sp);part(x,y,{vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*0.3,c,l:rng(0.3,0.7),m:0.7,s:Math.random()<0.3?2:1,glow,g});}}
-function dmgText(f,d,col){if(!f)return;f.acc=(f.acc||0)+d;if(f.tt>0)return;f.tt=0.18;W.texts.push({x:f.x+rng(-4,4),y:f.y-(ART[f.spr].h*(f.sc||1))-2,v:f.acc,l:0.9,c:col||'#fff',big:f.boss});f.acc=0;}
+function dmgText(f,d,col){if(!f)return;f.acc=(f.acc||0)+d;if(f.tt>0)return;f.tt=0.18;W.texts.push({x:f.x+rng(-4,4),y:f.y-artH(f.spr,f.sc||1)-2,v:f.acc,l:0.9,c:col||'#fff',big:f.boss});f.acc=0;}
 // ---------- Units (equipped undead) ----------
 const HOMES={melee:[[22,4],[32,-4],[14,-8],[40,6],[28,10]],ranged:[[-12,-5],[-22,5],[2,-10],[-30,-2],[-6,8]]};
 function buildSquad(){
@@ -91,8 +91,8 @@ function retarget(p){const f=strongestFoe();if(f){p.f=f;return true;}return fals
 function castSpell(i,auto){
  const sp=S.eq.s[i];if(!sp||W.spellCd[i]>0||W.over)return false;
  const live=W.foes.filter(f=>!f.dead&&f.x<W.cam+WW+10);if(!live.length)return false;
- const d=spellDmg(i,W.useUpg,W.bonusS);const L=W.lich;W.spellCd[i]=SPELLS[sp.t].cd/(W.useUpg?1:1);L.cast=0.4;mprog('cast');
- const sx=L.x+9,sy=L.y-29;burst(sx,sy,SKINS[S.skin].g,12,40);
+ const d=spellDmg(i,W.useUpg,W.bonusS);const L=W.lich;W.spellCd[i]=SPELLS[sp.t].cd/(W.useUpg?1:1);L.cast=0.45;mprog('cast');
+ const sx=L.ox??L.x+9,sy=L.oy??L.y-29;burst(sx,sy,SKINS[S.skin].g,12,40);
  switch(sp.t){
   case 0:W.proj.push({k:'bolt',x:sx,y:sy,f:strongestFoe(),tx:0,ty:0,sp:180,d});break;
   case 1:for(const f of live){W.fx.push({k:'spike',x:f.x,y:f.y,l:0.6,m:0.6});hurt(f,d,'#ece3c8');}W.shake=0.12;break;
@@ -109,7 +109,7 @@ function castSpell(i,auto){
 // ---------- Foes ----------
 function spawnFoe(type,x,idx,o={}){
  const E=ENEMIES[type];const hp=enemyHp(idx)*E.hp*(o.hpm||1);
- const f={type,spr:type,x,y:GY+Math.round(rng(-6,8)),hp,max:hp,coin:killCoins(idx)*(type==='captain'?8:1),sp:(type==='paladin'?11:type==='captain'?9:14)*(o.spm||1),flash:0,tt:0,root:0,vuln:0,ph:Math.random()*6,cap:type==='captain',sc:type==='captain'?1.4:1,swing:0};
+ const f={type,spr:type,x,y:GY+Math.round(rng(-6,8)),hp,max:hp,coin:killCoins(idx)*(type==='captain'?8:1),sp:(type==='paladin'?11:type==='captain'?9:14)*(o.spm||1),flash:0,tt:0,root:0,vuln:0,ph:Math.random()*6,cap:type==='captain',sc:type==='captain'?1.1:1,swing:0};
  W.foes.push(f);return f;
 }
 function spawnPart(){
@@ -127,8 +127,8 @@ function startMode(m,opt={}){
  const tm=S.pk.time?2:1;
  if(m==='main'){spawnSoon();}
  if(m==='wb'){const wk=weekInfo();W.boss=BOSSES[wk.n%BOSSES.length];if(wk.n%2===0)W.bonusT=Math.floor(wk.n/2)%UNDEAD.length;else W.bonusS=Math.floor(wk.n/2)%SPELLS.length;
-  W.bossLv=1;W.modeT=60;W.modeMax=60;const f=spawnFoe('foot',W.lich.x+Math.round(WW*0.7)-40,0);Object.assign(f,{boss:true,spr:W.boss.spr,sc:2,hp:bossHpFor(1),max:bossHpFor(1),sp:0,y:GY+4,coin:0,tint:W.boss.tint});}
- if(m==='bl'){const n=S.bl;W.boss=BOSSES[(n-1)%BOSSES.length];W.modeT=60*tm;W.modeMax=W.modeT;const hp=blHp(n);const f=spawnFoe('foot',W.lich.x+Math.round(WW*0.7)-40,0);Object.assign(f,{boss:true,spr:W.boss.spr,sc:2,hp,max:hp,sp:0,y:GY+4,coin:0,tint:W.boss.tint});}
+  W.bossLv=1;W.modeT=60;W.modeMax=60;const f=spawnFoe('foot',W.lich.x+Math.round(WW*0.7)-40,0);Object.assign(f,{boss:true,spr:W.boss.spr,sc:1.7,hp:bossHpFor(1),max:bossHpFor(1),sp:0,y:GY+4,coin:0,tint:W.boss.tint});}
+ if(m==='bl'){const n=S.bl;W.boss=BOSSES[(n-1)%BOSSES.length];W.modeT=60*tm;W.modeMax=W.modeT;const hp=blHp(n);const f=spawnFoe('foot',W.lich.x+Math.round(WW*0.7)-40,0);Object.assign(f,{boss:true,spr:W.boss.spr,sc:1.7,hp,max:hp,sp:0,y:GY+4,coin:0,tint:W.boss.tint});}
  if(m==='lvl'){W.modeT=60*tm;W.modeMax=W.modeT;W.levelLeft=15;W.levelSpawn=0;}
  if(m==='wave'){W.wave=0;W.modeT=0;nextWave();}
  UI.modeHud();
