@@ -45,15 +45,19 @@ function boot(){
 }
 // ---------- In-app update check (GitHub releases) ----------
 const UPD_API='https://api.github.com/repos/kynowu/Lich-lord/releases/latest';
-let updLast=0,updSeen=0;
-async function checkUpdate(force){
- try{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return;
-  if(!force&&Date.now()-updLast<30*60000)return;updLast=Date.now();
-  const info=await C.Plugins.App.getInfo();const cur=parseInt(info.build)||0;
-  const r=await fetch(UPD_API,{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});if(!r.ok)return;const j=await r.json();
+let updLast=0,updPending=null;const APP_BUILD='__BUILD__';
+async function myBuild(){const n=parseInt(APP_BUILD);if(n>0)return n;try{const info=await window.Capacitor.Plugins.App.getInfo();return parseInt(info.build)||0;}catch(e){return 0;}}
+async function checkUpdate(force,manual){
+ const C=window.Capacitor;const native=C&&C.isNativePlatform&&C.isNativePlatform();
+ if(!native){if(manual)toast('Updates are checked in the Android app');return;}
+ if(!force&&Date.now()-updLast<20*60000)return;
+ try{const cur=await myBuild();
+  const r=await fetch(UPD_API+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();updLast=Date.now();
   const n=parseInt(String(j.tag_name||'').replace(/\D/g,''))||0;const a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name));
-  if(n>cur&&a&&n!==updSeen){if(UI.screen&&UI.screen!=='update')return;updSeen=n;UI.open('update',{n,cur,url:a.browser_download_url,notes:String(j.body||'').split('\n')[0].trim()});}
- }catch(e){}
+  if(n>cur&&a){const info={n,cur,url:a.browser_download_url,notes:String(j.body||'').split('\n')[0].trim()};
+   if(UI.screen&&UI.screen!=='update'&&!manual){updPending=info;}else UI.open('update',info);}
+  else if(manual)toast(`You have the latest version (${cur})`);
+ }catch(e){if(manual)toast("Couldn't reach the update server");}
 }
 async function doUpdate(url){saveState();try{const L=window.Capacitor.Plugins.AppLauncher;if(L){await L.openUrl({url});}else window.open(url,'_system');}catch(e){window.open(url,'_blank');}
  UI.open('updating');}

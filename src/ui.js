@@ -89,7 +89,7 @@ UI.modeTick=function(){
 };
 // ---------- Modal plumbing ----------
 UI.open=function(name,arg){UI.screen=name;UI.arg=arg;UI.live=null;UI.render();$('#mod').classList.add('show');};
-UI.close=function(){$('#mod').classList.remove('show','mid');UI.screen=null;UI.sel=null;UI.vaultMode=false;UI.live=null;saveState();};
+UI.close=function(){$('#mod').classList.remove('show','mid');UI.screen=null;UI.sel=null;UI.vaultMode=false;UI.live=null;saveState();if(typeof updPending!=='undefined'&&updPending){const u=updPending;updPending=null;setTimeout(()=>UI.open('update',u),350);}};
 UI.render=function(){const f=SCREENS[UI.screen];if(!f)return;const r=f(UI.arg);const mid=r.mid;$('#mod').classList.toggle('mid',!!mid);
  $('#mod').innerHTML=`<div class="pan ${mid?'center':''}"><div class="ptitle">${r.t}${r.sub?`<small>${r.sub}</small>`:''}</div><button class="pbtn cls" onclick="UI.close()">${ic('x')}</button>${r.h}</div>`;
  if(r.after)r.after();};
@@ -102,7 +102,7 @@ SCREENS.settings=()=>({t:'Settings',h:`
  <div class="sec"><h4>Save backup</h4><div class="hint" style="text-align:left">Copy this code somewhere safe. Paste it into Load to restore your progress on any device.</div>
  <div class="row"><button class="pbtn gold" style="flex:1" onclick="$('#svc').value=exportCode();$('#svc').select();try{navigator.clipboard.writeText($('#svc').value);toast('Save code copied')}catch(e){}">Save</button><button class="pbtn red" style="flex:1" onclick="try{importCode($('#svc').value);location.reload()}catch(e){toast('That code is not valid')}">Load</button></div>
  <textarea id="svc" style="margin-top:8px" placeholder="Save code appears here, or paste one to load"></textarea></div>
- <button class="pbtn" style="width:100%" onclick="checkUpdate(true);toast('Checking for updates…')">Check for updates</button>
+ <button class="pbtn" style="width:100%" onclick="toast('Checking for updates…');checkUpdate(true,true)">Check for updates</button>
  <div class="hint">Lich Lord: Idle Undead</div>`});
 // --- Shop
 const PKGS=[

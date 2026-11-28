@@ -31,6 +31,9 @@ jobs:
       - name: Install packages
         run: npm ci
 
+      - name: Stamp the build number into the game
+        run: sed -i "s/__BUILD__/${{ github.run_number }}/" www/index.html
+
       - name: Copy the game into the Android project
         run: npx cap sync android
 
