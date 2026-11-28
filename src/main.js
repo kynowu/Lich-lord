@@ -35,19 +35,44 @@ function boot(){
  resize();bakeIcons();addEventListener('resize',()=>{resize();if(W.mode==='main'){W.lich.y=GY;buildSquad();}});
  UI.init();startMode('main');
  if(had)applyOffline();else{setTimeout(()=>UI.open('intro'),900);}
- document.addEventListener('visibilitychange',()=>{if(document.hidden)saveState();else if(W.mode==='main')applyOffline();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)saveState();else{if(W.mode==='main')applyOffline();checkUpdate();}});
+ setTimeout(()=>checkUpdate(true),2500);
  addEventListener('pagehide',saveState);
  try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A){A.addListener('backButton',()=>{if(UI.screen)UI.close();else if(W.mode!=='main')$('#mhExit').click();else A.minimizeApp();});A.addListener('pause',saveState);}}catch(e){}
  const go=()=>{$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),500);};
  (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(go,500));
  requestAnimationFrame(t=>{lastT=t;requestAnimationFrame(frame);});
 }
+// ---------- In-app update check (GitHub releases) ----------
+const UPD_API='https://api.github.com/repos/kynowu/Lich-lord/releases/latest';
+let updLast=0,updSeen=0;
+async function checkUpdate(force){
+ try{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return;
+  if(!force&&Date.now()-updLast<30*60000)return;updLast=Date.now();
+  const info=await C.Plugins.App.getInfo();const cur=parseInt(info.build)||0;
+  const r=await fetch(UPD_API,{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});if(!r.ok)return;const j=await r.json();
+  const n=parseInt(String(j.tag_name||'').replace(/\D/g,''))||0;const a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name));
+  if(n>cur&&a&&n!==updSeen){if(UI.screen&&UI.screen!=='update')return;updSeen=n;UI.open('update',{n,cur,url:a.browser_download_url,notes:String(j.body||'').split('\n')[0].trim()});}
+ }catch(e){}
+}
+async function doUpdate(url){saveState();try{const L=window.Capacitor.Plugins.AppLauncher;if(L){await L.openUrl({url});}else window.open(url,'_system');}catch(e){window.open(url,'_blank');}
+ UI.open('updating');}
+SCREENS.update=(o)=>({mid:1,t:'A New Power Stirs',h:`<div style="text-align:center"><img src="${ICON.s_lich}" style="width:84px;filter:drop-shadow(0 0 14px rgba(141,255,110,.6))"></div>
+ <p style="text-align:center;margin:6px 0">A fresh update has risen from the crypt.<br>Update now to get the newest fixes and features.</p>
+ ${o.notes?`<div class="sec" style="text-align:center"><h4>What's new</h4>${o.notes.replace(/[<>&]/g,'')}</div>`:''}
+ <div class="hint">Version ${o.cur} → <b class="gt">${o.n}</b> · Your progress is safe.</div>
+ <div class="row" style="margin-top:10px"><button class="pbtn" style="flex:1" onclick="UI.close()">Later</button><button class="pbtn go" style="flex:2;font-size:18px" onclick="doUpdate('${o.url}')">Update</button></div>`});
+SCREENS.updating=()=>({mid:1,t:'Almost There',h:`<div class="lst" style="font-size:14px">
+ <div class="li"><div class="ii">1</div><div class="tx">Wait for <i class="k">LichLord.apk</i> to finish downloading.</div></div>
+ <div class="li"><div class="ii">2</div><div class="tx">Open it from the notification or your Downloads.</div></div>
+ <div class="li"><div class="ii">3</div><div class="tx">Tap <i class="k">Update</i> / <i class="k">Install</i>. Your save carries over.</div></div></div>
+ <button class="pbtn go" style="width:100%;margin-top:12px" onclick="UI.close()">OK</button>`});
 SCREENS.intro=()=>({mid:1,t:'Rise, Lich Lord',h:`<div style="text-align:center"><img class="px" src="${ICON.s_lich}" style="width:84px"></div>
  <p>The Crimson Order marches to purge your crypts. Raise the dead and march against them.</p>
  <div class="lst" style="font-size:13px">
- <div class="li"><div class="ii">${ic('s_zombie')}</div><div class="tx">Your undead fight by themselves. Spend <b>coins</b> on Power, Speed and Money below.</div></div>
- <div class="li"><div class="ii">${ic('bolt')}</div><div class="tx">Tap the glowing <b>hexes</b> to cast spells.</div></div>
- <div class="li"><div class="ii">${ic('gem')}</div><div class="tx">Spend <b>gems</b> to summon more undead, spells and pets. Merge two of a grade to make the next.</div></div>
- <div class="li"><div class="ii">${ic('soul')}</div><div class="tx">When the Order grows too strong, <b>Rebirth</b> for Souls and come back mightier.</div></div></div>
+ <div class="li"><div class="ii">${ic('s_zombie')}</div><div class="tx">Your undead fight by themselves. Spend <i class="k">coins</i> on Power, Speed and Money below.</div></div>
+ <div class="li"><div class="ii">${ic('bolt')}</div><div class="tx">Tap the glowing <i class="k">hexes</i> to cast spells.</div></div>
+ <div class="li"><div class="ii">${ic('gem')}</div><div class="tx">Spend <i class="k">gems</i> to summon more undead, spells and pets. Merge two of a grade to make the next.</div></div>
+ <div class="li"><div class="ii">${ic('soul')}</div><div class="tx">When the Order grows too strong, <i class="k">Rebirth</i> for Souls and come back mightier.</div></div></div>
  <button class="pbtn go" style="width:100%;margin-top:12px;font-size:18px" onclick="UI.close()">Raise the Dead</button>`});
 boot();

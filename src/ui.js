@@ -102,7 +102,8 @@ SCREENS.settings=()=>({t:'Settings',h:`
  <div class="sec"><h4>Save backup</h4><div class="hint" style="text-align:left">Copy this code somewhere safe. Paste it into Load to restore your progress on any device.</div>
  <div class="row"><button class="pbtn gold" style="flex:1" onclick="$('#svc').value=exportCode();$('#svc').select();try{navigator.clipboard.writeText($('#svc').value);toast('Save code copied')}catch(e){}">Save</button><button class="pbtn red" style="flex:1" onclick="try{importCode($('#svc').value);location.reload()}catch(e){toast('That code is not valid')}">Load</button></div>
  <textarea id="svc" style="margin-top:8px" placeholder="Save code appears here, or paste one to load"></textarea></div>
- <div class="hint">Lich Lord: Idle Undead · v1.0</div>`});
+ <button class="pbtn" style="width:100%" onclick="checkUpdate(true);toast('Checking for updates…')">Check for updates</button>
+ <div class="hint">Lich Lord: Idle Undead</div>`});
 // --- Shop
 const PKGS=[
  {k:'auto',n:'Auto Upgrade',d:'Power, Speed & Money buy themselves.',c:500,ic:'auto'},
