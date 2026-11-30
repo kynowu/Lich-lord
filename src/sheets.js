@@ -6,6 +6,3 @@ function loadSheets(){for(const k in SHEETS){const s=SHEETS[k];const img=new Ima
  };img.src=s.src;}}
 function sheetSkin(s,i){if(!i)return s.img;if(s.skins[i])return s.skins[i];const c=document.createElement('canvas');c.width=s.img.width;c.height=s.img.height;const x=c.getContext('2d');
  if(i===4)x.filter='saturate(0.35) brightness(0.75) contrast(1.2)';else x.filter=`hue-rotate(${SKIN_HUE[i]}deg) saturate(1.2)`;x.drawImage(s.img,0,0);return s.skins[i]=c;}
-function drawSheet(name,anim,t,x,y,o={}){const s=SHEETS[name];const fr=s.anim[anim];const i=fr[Math.floor(t)%fr.length];const u=s.units/s.figH;
- const img=name==='lich'?sheetSkin(s,S.skin):s.img;w.save();w.imageSmoothingEnabled=false;w.translate(x-W.cam,y);if(o.rot)w.rotate(o.rot);if(o.flip)w.scale(-1,1);
- w.drawImage(img,i*s.cw,0,s.cw,s.ch,-s.cw/2*u,-s.foot*u,s.cw*u,s.ch*u);w.restore();}

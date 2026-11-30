@@ -34,9 +34,11 @@ function frame(ts){
  saveT+=dt;if(saveT>10){saveT=0;saveState();}
 }
 function applyOffline(){const o=offlineProgress();if(o&&o.coins>0){if(W.mode==='main')startMode('main');UI.open('offline',o);}}
-function boot(){
+async function boot(){
  const had=loadState();
- resize();bakeIcons();loadSheets();addEventListener('resize',()=>{resize();if(W.mode==='main'){W.lich.y=GY;buildSquad();}});
+ resize();bakeIcons();loadSheets();
+ try{await document.fonts.load('700 28px Fredoka');}catch(e){}
+ await initGfx();addEventListener('resize',()=>{resize();if(W.mode==='main'){W.lich.y=GY;buildSquad();}});
  UI.init();startMode('main');
  if(had)applyOffline();else{setTimeout(()=>UI.open('intro'),900);}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)saveState();else{if(W.mode==='main')applyOffline();checkUpdate();}});
