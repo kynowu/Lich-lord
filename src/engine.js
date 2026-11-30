@@ -121,7 +121,7 @@ function spawnPart(){
 function bossHpFor(lv){return 150*Math.pow(1.35,lv-1);}
 function blHp(n){return 500*Math.pow(1.42,n-1);}
 // ---------- Modes ----------
-function resetWorld(){W.foes=[];W.proj=[];W.parts=[];W.texts=[];W.coins=[];W.corpses=[];W.fx=[];W.summons=[];W.spellCd=[0,0,0];W.waveLive=false;W.walkLeft=0;W.over=false;W.lich.x=0;W.lich.y=GY;W.cam=-40;W.bossDealt=0;buildSquad();}
+function resetWorld(){W.partT=0;W.stallShown=false;W.foes=[];W.proj=[];W.parts=[];W.texts=[];W.coins=[];W.corpses=[];W.fx=[];W.summons=[];W.spellCd=[0,0,0];W.waveLive=false;W.walkLeft=0;W.over=false;W.lich.x=0;W.lich.y=GY;W.cam=-40;W.bossDealt=0;buildSquad();}
 function startMode(m,opt={}){
  W.mode=m;W.useUpg=!(m==='wb'||m==='bl');W.bonusT=-1;W.bonusS=-1;resetWorld();
  const tm=S.pk.time?2:1;
@@ -159,7 +159,8 @@ function update(dt){
   if(!W.waveLive&&!W.foes.some(f=>!f.dead)){
    if(W.walkLeft>0){const st=34*dt;L.x+=st;W.walkLeft-=st;L.walk+=dt;}else{spawnPart();}
   }else if(ff&&ff.x-L.x>70){L.x+=30*dt;L.walk+=dt;}
-  if(W.waveLive&&!W.foes.some(f=>!f.dead)){W.waveLive=false;mprog('part');advancePart();}
+  if(W.waveLive){W.partT=(W.partT||0)+dt;if(W.partT>45&&S.maxStage>=B.rbMin&&!W.stallShown){W.stallShown=true;W.banner={t:'The Order grows too strong',sub:'Rebirth to return mightier',l:3.2,tot:3.2};}}
+  if(W.waveLive&&!W.foes.some(f=>!f.dead)){W.waveLive=false;W.partT=0;mprog('part');advancePart();}
  }
  if(W.mode==='lvl'&&ff&&ff.x-L.x>70){L.x+=34*dt;L.walk+=dt;}
  if(W.mode==='lvl'&&!W.over){W.levelSpawn-=dt;if(W.levelLeft>0&&W.levelSpawn<=0){const idx=stageIdx(S.lvl+1,3);for(let i=0;i<5;i++){const r=Math.random();spawnFoe(r<0.6?'foot':r<0.8?'priest':'paladin',L.x+WW+i*12,idx);}W.levelLeft-=5;W.levelSpawn=6;}

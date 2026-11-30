@@ -68,7 +68,7 @@ const SKINS=[
 ];
 // ---------- Balance ----------
 const B={
- hpBase:6, hpGrow:1.19,        // per stage-part
+ hpBase:6, hpGrow:1.19, hpCurve:0.0003, // curve makes deep stages climb ever faster: rebirth is the way through        // per stage-part
  coinBase:2.2, coinGrow:1.185,
  gradeMult:3.2,
  starMult:1.45,
@@ -79,10 +79,10 @@ const B={
  spdCost:l=>14*Math.pow(1.2,l),
  monCost:l=>12*Math.pow(1.19,l),
  rbMin:10,
- souls:m=>m<10?0:Math.floor(4*Math.pow(1.32,(m-10))+m),
+ souls:m=>m<10?0:Math.floor(4*Math.pow(1.6,(m-10))+m),
  shards:m=>m<20?0:Math.floor(Math.pow((m-15)/5,1.4)),
  rbUp:[ // rebirth upgrades
-  {k:'rp',n:'Soul Power',d:'All damage',cur:'souls',cost:l=>Math.ceil(3*Math.pow(1.45,l)),eff:l=>Math.pow(1.3,l)},
+  {k:'rp',n:'Soul Power',d:'All damage',cur:'souls',cost:l=>Math.ceil(3*Math.pow(1.4,l)),eff:l=>Math.pow(1.35,l)},
   {k:'rs',n:'Soul Haste',d:'Attack speed',cur:'souls',cost:l=>Math.ceil(5*Math.pow(1.6,l)),eff:l=>1+0.08*l},
   {k:'rm',n:'Soul Greed',d:'Coins earned',cur:'souls',cost:l=>Math.ceil(3*Math.pow(1.45,l)),eff:l=>Math.pow(1.35,l)},
   {k:'rx',n:'Phylactery Might',d:'Extra damage',cur:'shards',cost:l=>Math.ceil(2*Math.pow(1.7,l)),eff:l=>Math.pow(1.6,l)},

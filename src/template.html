@@ -51,6 +51,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
 .sb img{width:26px;height:26px}
 .sb .dot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid var(--ink);display:none;box-shadow:0 0 6px var(--red)}
 .sb.alert .dot{display:block}
+.sb.stall{animation:stl 1s infinite}@keyframes stl{50%{box-shadow:0 0 0 3px var(--grn),0 0 18px var(--grn)}}
 .sb.locked{filter:grayscale(1) brightness(.5)}
 /* spell bar */
 #spb{bottom:calc(var(--sab) + 132px);left:0;right:0;display:flex;justify-content:center;gap:10px;align-items:flex-end;pointer-events:none}

@@ -154,9 +154,9 @@ function render(){
  for(const t of W.texts){const a=Math.min(1,t.l*2.5);const px=(t.x-W.cam+sx)*SC,py=(t.y+sy)*SC;const pop=1+Math.max(0,t.l-0.72)*2.2;const fs=Math.round((t.big?20:13)*DPR*pop);
   ctx.font=`700 ${fs}px Fredoka,sans-serif`;ctx.globalAlpha=a;ctx.lineJoin='round';ctx.lineWidth=Math.max(2,fs/4.5);ctx.strokeStyle='rgba(7,4,12,0.9)';const s=fmt(t.v);ctx.strokeText(s,px,py);ctx.fillStyle=t.c;ctx.fillText(s,px,py);}
  ctx.globalAlpha=1;
- if(W.banner){const bn=W.banner,tot=bn.sub?2.4:1.4,a=Math.max(0,Math.min(1,bn.l*2,(tot-bn.l)*4));ctx.globalAlpha=a;const y=CH*0.3*DPR;
+ if(W.banner){const bn=W.banner,tot=bn.tot||(bn.sub?2.4:1.4),a=Math.max(0,Math.min(1,bn.l*2,(tot-bn.l)*4));ctx.globalAlpha=a;const y=CH*0.3*DPR;
   const g=ctx.createLinearGradient(0,y-34*DPR,0,y+34*DPR);g.addColorStop(0,'rgba(10,5,20,0)');g.addColorStop(0.5,'rgba(10,5,20,0.7)');g.addColorStop(1,'rgba(10,5,20,0)');ctx.fillStyle=g;ctx.fillRect(0,y-40*DPR,cv.width,80*DPR);
-  ctx.font=`700 ${Math.round(28*DPR)}px Fredoka,sans-serif`;ctx.save();ctx.shadowColor=b.acc;ctx.shadowBlur=18*DPR;ctx.fillStyle=b.acc;ctx.fillText(bn.t,cv.width/2,y-(bn.sub?7*DPR:0));ctx.restore();ctx.fillStyle='#fff';ctx.globalAlpha=a*0.85;ctx.fillText(bn.t,cv.width/2,y-(bn.sub?7*DPR:0));
+  let bfs=28*DPR;ctx.font=`700 ${Math.round(bfs)}px Fredoka,sans-serif`;const tw=ctx.measureText(bn.t).width;if(tw>cv.width*0.7){bfs*=cv.width*0.7/tw;ctx.font=`700 ${Math.round(bfs)}px Fredoka,sans-serif`;}ctx.save();ctx.shadowColor=b.acc;ctx.shadowBlur=18*DPR;ctx.fillStyle=b.acc;ctx.fillText(bn.t,cv.width/2,y-(bn.sub?7*DPR:0));ctx.restore();ctx.fillStyle='#fff';ctx.globalAlpha=a*0.85;ctx.fillText(bn.t,cv.width/2,y-(bn.sub?7*DPR:0));
   if(bn.sub){ctx.globalAlpha=a;ctx.font=`600 ${Math.round(14*DPR)}px Fredoka,sans-serif`;ctx.fillStyle='#efe6cc';ctx.fillText(bn.sub,cv.width/2,y+17*DPR);}ctx.globalAlpha=1;}
 }
 function rr(x,y,ww,hh,r){w.beginPath();w.moveTo(x+r,y);w.arcTo(x+ww,y,x+ww,y+hh,r);w.arcTo(x+ww,y+hh,x,y+hh,r);w.arcTo(x,y+hh,x,y,r);w.arcTo(x,y,x+ww,y,r);w.fill();}

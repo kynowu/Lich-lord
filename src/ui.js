@@ -68,6 +68,7 @@ UI.tick=function(){
  $('#sb_miss').classList.toggle('alert',missClaimable()>0);
  $('#sb_shop').classList.toggle('alert',S.shopFree!==today());
  $('#sb_rebirth').classList.toggle('alert',S.maxStage>=B.rbMin&&B.souls(S.maxStage)>=Math.max(10,B.rbUp[0].cost(S.rb.rp)));
+ $('#sb_rebirth').classList.toggle('stall',W.mode==='main'&&(W.partT||0)>45&&S.maxStage>=B.rbMin);
  const wk=weekInfo();if(S.wb.week!==wk.id){S.wb={week:wk.id,tries:3,best:0,claimed:0};}
  $('#sb_wb').classList.toggle('alert',S.wb.tries>0&&S.best>=6);
  if(W.mode!=='main')UI.modeTick();
@@ -133,6 +134,7 @@ SCREENS.rebirth=()=>{
  let h=`<div class="sec" style="text-align:center"><div class="hint">Rebirth returns you to Stage 1 and resets coins and Power/Speed/Money. Undead, spells, pets, gems and rebirth upgrades stay.</div>
  <div class="row" style="justify-content:center;gap:18px;margin:6px 0 10px"><span class="big">${ic('soul')} ${fmt(so)}</span><span class="big">${ic('shard')} ${fmt(sh)}</span></div>
  <div class="hint">Based on your furthest stage this life: <b>${S.maxStage}</b>${can?'':` · need Stage ${B.rbMin}`}</div>
+ ${can?`<div class="li" style="margin:6px 0 10px;border-color:var(--grn)"><div class="tx"><b>After rebirth</b><span>Spend all your Souls on Soul Power</span></div><b class="gt big">x${fmt(rbPreview(so))} dmg</b></div>`:''}
  <div class="lst">
  <button class="pbtn go ${can?'':'off'}" onclick="doRebirth(1,0)">Rebirth</button>
  <button class="pbtn gold ${can?'':'off'}" onclick="doRebirth(3,300)">Super Rebirth x3 · ${ic('gem')} 300</button>
@@ -143,6 +145,7 @@ SCREENS.rebirth=()=>{
   h+=`<div class="li"><div class="ii">${ic(u.cur==='souls'?'soul':'shard')}</div><div class="tx"><b>${u.n} <small style="color:var(--bone2)">Lv.${l}</small></b><span>${u.d}: ${mx?'MAX':ev}</span></div><button class="pbtn ${!mx&&have>=c?'go':'off'}" onclick="rbBuy('${u.k}')">${mx?'MAX':ic(u.cur==='souls'?'soul':'shard')+' '+fmt(c)}</button></div>`;}
  return {t:'Rebirth',sub:`Rebirths: ${S.rebirths}`,h:h+'</div>'};
 };
+function rbPreview(gain){let souls=S.souls+gain,l=S.rb.rp;const u=B.rbUp[0];while(souls>=u.cost(l)&&l<5000){souls-=u.cost(l);l++;}return u.eff(l)/u.eff(S.rb.rp);}
 function rbBuy(k){const u=B.rbUp.find(x=>x.k===k),l=S.rb[k],c=u.cost(l);if(u.max&&l>=u.max)return;if(S[u.cur]<c)return;S[u.cur]-=c;S.rb[k]++;vib(15);UI.rr();}
 function doRebirth(mult,cost){if(S.maxStage<B.rbMin)return;if(cost&&S.gems<cost){toast('Not enough gems');return;}if(mult===10&&S.best<40)return;
  S.gems-=cost;const so=B.souls(S.maxStage)*mult,sh=B.shards(S.maxStage)*mult;S.souls+=so;S.shards+=sh;S.rebirths++;

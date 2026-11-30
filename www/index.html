@@ -51,6 +51,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
 .sb img{width:26px;height:26px}
 .sb .dot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid var(--ink);display:none;box-shadow:0 0 6px var(--red)}
 .sb.alert .dot{display:block}
+.sb.stall{animation:stl 1s infinite}@keyframes stl{50%{box-shadow:0 0 0 3px var(--grn),0 0 18px var(--grn)}}
 .sb.locked{filter:grayscale(1) brightness(.5)}
 /* spell bar */
 #spb{bottom:calc(var(--sab) + 132px);left:0;right:0;display:flex;justify-content:center;gap:10px;align-items:flex-end;pointer-events:none}
@@ -252,7 +253,7 @@ const SKINS=[
 ];
 // ---------- Balance ----------
 const B={
- hpBase:6, hpGrow:1.19,        // per stage-part
+ hpBase:6, hpGrow:1.19, hpCurve:0.0003, // curve makes deep stages climb ever faster: rebirth is the way through        // per stage-part
  coinBase:2.2, coinGrow:1.185,
  gradeMult:3.2,
  starMult:1.45,
@@ -263,10 +264,10 @@ const B={
  spdCost:l=>14*Math.pow(1.2,l),
  monCost:l=>12*Math.pow(1.19,l),
  rbMin:10,
- souls:m=>m<10?0:Math.floor(4*Math.pow(1.32,(m-10))+m),
+ souls:m=>m<10?0:Math.floor(4*Math.pow(1.6,(m-10))+m),
  shards:m=>m<20?0:Math.floor(Math.pow((m-15)/5,1.4)),
  rbUp:[ // rebirth upgrades
-  {k:'rp',n:'Soul Power',d:'All damage',cur:'souls',cost:l=>Math.ceil(3*Math.pow(1.45,l)),eff:l=>Math.pow(1.3,l)},
+  {k:'rp',n:'Soul Power',d:'All damage',cur:'souls',cost:l=>Math.ceil(3*Math.pow(1.4,l)),eff:l=>Math.pow(1.35,l)},
   {k:'rs',n:'Soul Haste',d:'Attack speed',cur:'souls',cost:l=>Math.ceil(5*Math.pow(1.6,l)),eff:l=>1+0.08*l},
   {k:'rm',n:'Soul Greed',d:'Coins earned',cur:'souls',cost:l=>Math.ceil(3*Math.pow(1.45,l)),eff:l=>Math.pow(1.35,l)},
   {k:'rx',n:'Phylactery Might',d:'Extra damage',cur:'shards',cost:l=>Math.ceil(2*Math.pow(1.7,l)),eff:l=>Math.pow(1.6,l)},
@@ -1209,7 +1210,7 @@ function unitDmg(i,useUpg,bonusT){const u=S.eq.u[i];if(!u)return 0;let d=5*UNDEA
 function squadDps(useUpg){let t=0;for(let i=0;i<5;i++){const u=S.eq.u[i];if(u)t+=unitDmg(i,useUpg)/UNDEAD[u.t].iv;}return t*globalSpd(useUpg);}
 function spellDmg(i,useUpg,bonusS){const sp=S.eq.s[i];if(!sp)return 0;let d=Math.max(squadDps(useUpg),5)*SPELLS[sp.t].f*Math.pow(B.gradeMult,sp.g)*Math.pow(B.starMult,S.stars.s[i]);if(bonusS===sp.t)d*=10;return d;}
 function stageIdx(st,pt){return (st-1)*5+(pt-1);}
-function enemyHp(idx){return B.hpBase*Math.pow(B.hpGrow,idx);}
+function enemyHp(idx){return B.hpBase*Math.pow(B.hpGrow,idx)*Math.exp(B.hpCurve*idx*idx);}
 function killCoins(idx){return B.coinBase*Math.pow(B.coinGrow,idx);}
 function slotOpen(kind,i){const req=kind==='u'?B.slotUnlock:kind==='s'?B.spellUnlock:B.petUnlock;return S.best>=req[i];}
 function record(kind,it){const c=S.col[kind];c[it.t]=Math.max(c[it.t]??-1,it.g);}
@@ -1338,7 +1339,7 @@ function spawnPart(){
 function bossHpFor(lv){return 150*Math.pow(1.35,lv-1);}
 function blHp(n){return 500*Math.pow(1.42,n-1);}
 // ---------- Modes ----------
-function resetWorld(){W.foes=[];W.proj=[];W.parts=[];W.texts=[];W.coins=[];W.corpses=[];W.fx=[];W.summons=[];W.spellCd=[0,0,0];W.waveLive=false;W.walkLeft=0;W.over=false;W.lich.x=0;W.lich.y=GY;W.cam=-40;W.bossDealt=0;buildSquad();}
+function resetWorld(){W.partT=0;W.stallShown=false;W.foes=[];W.proj=[];W.parts=[];W.texts=[];W.coins=[];W.corpses=[];W.fx=[];W.summons=[];W.spellCd=[0,0,0];W.waveLive=false;W.walkLeft=0;W.over=false;W.lich.x=0;W.lich.y=GY;W.cam=-40;W.bossDealt=0;buildSquad();}
 function startMode(m,opt={}){
  W.mode=m;W.useUpg=!(m==='wb'||m==='bl');W.bonusT=-1;W.bonusS=-1;resetWorld();
  const tm=S.pk.time?2:1;
@@ -1376,7 +1377,8 @@ function update(dt){
   if(!W.waveLive&&!W.foes.some(f=>!f.dead)){
    if(W.walkLeft>0){const st=34*dt;L.x+=st;W.walkLeft-=st;L.walk+=dt;}else{spawnPart();}
   }else if(ff&&ff.x-L.x>70){L.x+=30*dt;L.walk+=dt;}
-  if(W.waveLive&&!W.foes.some(f=>!f.dead)){W.waveLive=false;mprog('part');advancePart();}
+  if(W.waveLive){W.partT=(W.partT||0)+dt;if(W.partT>45&&S.maxStage>=B.rbMin&&!W.stallShown){W.stallShown=true;W.banner={t:'The Order grows too strong',sub:'Rebirth to return mightier',l:3.2,tot:3.2};}}
+  if(W.waveLive&&!W.foes.some(f=>!f.dead)){W.waveLive=false;W.partT=0;mprog('part');advancePart();}
  }
  if(W.mode==='lvl'&&ff&&ff.x-L.x>70){L.x+=34*dt;L.walk+=dt;}
  if(W.mode==='lvl'&&!W.over){W.levelSpawn-=dt;if(W.levelLeft>0&&W.levelSpawn<=0){const idx=stageIdx(S.lvl+1,3);for(let i=0;i<5;i++){const r=Math.random();spawnFoe(r<0.6?'foot':r<0.8?'priest':'paladin',L.x+WW+i*12,idx);}W.levelLeft-=5;W.levelSpawn=6;}
@@ -1617,9 +1619,9 @@ function render(){
  for(const t of W.texts){const a=Math.min(1,t.l*2.5);const px=(t.x-W.cam+sx)*SC,py=(t.y+sy)*SC;const pop=1+Math.max(0,t.l-0.72)*2.2;const fs=Math.round((t.big?20:13)*DPR*pop);
   ctx.font=`700 ${fs}px Fredoka,sans-serif`;ctx.globalAlpha=a;ctx.lineJoin='round';ctx.lineWidth=Math.max(2,fs/4.5);ctx.strokeStyle='rgba(7,4,12,0.9)';const s=fmt(t.v);ctx.strokeText(s,px,py);ctx.fillStyle=t.c;ctx.fillText(s,px,py);}
  ctx.globalAlpha=1;
- if(W.banner){const bn=W.banner,tot=bn.sub?2.4:1.4,a=Math.max(0,Math.min(1,bn.l*2,(tot-bn.l)*4));ctx.globalAlpha=a;const y=CH*0.3*DPR;
+ if(W.banner){const bn=W.banner,tot=bn.tot||(bn.sub?2.4:1.4),a=Math.max(0,Math.min(1,bn.l*2,(tot-bn.l)*4));ctx.globalAlpha=a;const y=CH*0.3*DPR;
   const g=ctx.createLinearGradient(0,y-34*DPR,0,y+34*DPR);g.addColorStop(0,'rgba(10,5,20,0)');g.addColorStop(0.5,'rgba(10,5,20,0.7)');g.addColorStop(1,'rgba(10,5,20,0)');ctx.fillStyle=g;ctx.fillRect(0,y-40*DPR,cv.width,80*DPR);
-  ctx.font=`700 ${Math.round(28*DPR)}px Fredoka,sans-serif`;ctx.save();ctx.shadowColor=b.acc;ctx.shadowBlur=18*DPR;ctx.fillStyle=b.acc;ctx.fillText(bn.t,cv.width/2,y-(bn.sub?7*DPR:0));ctx.restore();ctx.fillStyle='#fff';ctx.globalAlpha=a*0.85;ctx.fillText(bn.t,cv.width/2,y-(bn.sub?7*DPR:0));
+  let bfs=28*DPR;ctx.font=`700 ${Math.round(bfs)}px Fredoka,sans-serif`;const tw=ctx.measureText(bn.t).width;if(tw>cv.width*0.7){bfs*=cv.width*0.7/tw;ctx.font=`700 ${Math.round(bfs)}px Fredoka,sans-serif`;}ctx.save();ctx.shadowColor=b.acc;ctx.shadowBlur=18*DPR;ctx.fillStyle=b.acc;ctx.fillText(bn.t,cv.width/2,y-(bn.sub?7*DPR:0));ctx.restore();ctx.fillStyle='#fff';ctx.globalAlpha=a*0.85;ctx.fillText(bn.t,cv.width/2,y-(bn.sub?7*DPR:0));
   if(bn.sub){ctx.globalAlpha=a;ctx.font=`600 ${Math.round(14*DPR)}px Fredoka,sans-serif`;ctx.fillStyle='#efe6cc';ctx.fillText(bn.sub,cv.width/2,y+17*DPR);}ctx.globalAlpha=1;}
 }
 function rr(x,y,ww,hh,r){w.beginPath();w.moveTo(x+r,y);w.arcTo(x+ww,y,x+ww,y+hh,r);w.arcTo(x+ww,y+hh,x,y+hh,r);w.arcTo(x,y+hh,x,y,r);w.arcTo(x,y,x+ww,y,r);w.fill();}
@@ -1730,6 +1732,7 @@ UI.tick=function(){
  $('#sb_miss').classList.toggle('alert',missClaimable()>0);
  $('#sb_shop').classList.toggle('alert',S.shopFree!==today());
  $('#sb_rebirth').classList.toggle('alert',S.maxStage>=B.rbMin&&B.souls(S.maxStage)>=Math.max(10,B.rbUp[0].cost(S.rb.rp)));
+ $('#sb_rebirth').classList.toggle('stall',W.mode==='main'&&(W.partT||0)>45&&S.maxStage>=B.rbMin);
  const wk=weekInfo();if(S.wb.week!==wk.id){S.wb={week:wk.id,tries:3,best:0,claimed:0};}
  $('#sb_wb').classList.toggle('alert',S.wb.tries>0&&S.best>=6);
  if(W.mode!=='main')UI.modeTick();
@@ -1795,6 +1798,7 @@ SCREENS.rebirth=()=>{
  let h=`<div class="sec" style="text-align:center"><div class="hint">Rebirth returns you to Stage 1 and resets coins and Power/Speed/Money. Undead, spells, pets, gems and rebirth upgrades stay.</div>
  <div class="row" style="justify-content:center;gap:18px;margin:6px 0 10px"><span class="big">${ic('soul')} ${fmt(so)}</span><span class="big">${ic('shard')} ${fmt(sh)}</span></div>
  <div class="hint">Based on your furthest stage this life: <b>${S.maxStage}</b>${can?'':` · need Stage ${B.rbMin}`}</div>
+ ${can?`<div class="li" style="margin:6px 0 10px;border-color:var(--grn)"><div class="tx"><b>After rebirth</b><span>Spend all your Souls on Soul Power</span></div><b class="gt big">x${fmt(rbPreview(so))} dmg</b></div>`:''}
  <div class="lst">
  <button class="pbtn go ${can?'':'off'}" onclick="doRebirth(1,0)">Rebirth</button>
  <button class="pbtn gold ${can?'':'off'}" onclick="doRebirth(3,300)">Super Rebirth x3 · ${ic('gem')} 300</button>
@@ -1805,6 +1809,7 @@ SCREENS.rebirth=()=>{
   h+=`<div class="li"><div class="ii">${ic(u.cur==='souls'?'soul':'shard')}</div><div class="tx"><b>${u.n} <small style="color:var(--bone2)">Lv.${l}</small></b><span>${u.d}: ${mx?'MAX':ev}</span></div><button class="pbtn ${!mx&&have>=c?'go':'off'}" onclick="rbBuy('${u.k}')">${mx?'MAX':ic(u.cur==='souls'?'soul':'shard')+' '+fmt(c)}</button></div>`;}
  return {t:'Rebirth',sub:`Rebirths: ${S.rebirths}`,h:h+'</div>'};
 };
+function rbPreview(gain){let souls=S.souls+gain,l=S.rb.rp;const u=B.rbUp[0];while(souls>=u.cost(l)&&l<5000){souls-=u.cost(l);l++;}return u.eff(l)/u.eff(S.rb.rp);}
 function rbBuy(k){const u=B.rbUp.find(x=>x.k===k),l=S.rb[k],c=u.cost(l);if(u.max&&l>=u.max)return;if(S[u.cur]<c)return;S[u.cur]-=c;S.rb[k]++;vib(15);UI.rr();}
 function doRebirth(mult,cost){if(S.maxStage<B.rbMin)return;if(cost&&S.gems<cost){toast('Not enough gems');return;}if(mult===10&&S.best<40)return;
  S.gems-=cost;const so=B.souls(S.maxStage)*mult,sh=B.shards(S.maxStage)*mult;S.souls+=so;S.shards+=sh;S.rebirths++;

@@ -44,7 +44,7 @@ function unitDmg(i,useUpg,bonusT){const u=S.eq.u[i];if(!u)return 0;let d=5*UNDEA
 function squadDps(useUpg){let t=0;for(let i=0;i<5;i++){const u=S.eq.u[i];if(u)t+=unitDmg(i,useUpg)/UNDEAD[u.t].iv;}return t*globalSpd(useUpg);}
 function spellDmg(i,useUpg,bonusS){const sp=S.eq.s[i];if(!sp)return 0;let d=Math.max(squadDps(useUpg),5)*SPELLS[sp.t].f*Math.pow(B.gradeMult,sp.g)*Math.pow(B.starMult,S.stars.s[i]);if(bonusS===sp.t)d*=10;return d;}
 function stageIdx(st,pt){return (st-1)*5+(pt-1);}
-function enemyHp(idx){return B.hpBase*Math.pow(B.hpGrow,idx);}
+function enemyHp(idx){return B.hpBase*Math.pow(B.hpGrow,idx)*Math.exp(B.hpCurve*idx*idx);}
 function killCoins(idx){return B.coinBase*Math.pow(B.coinGrow,idx);}
 function slotOpen(kind,i){const req=kind==='u'?B.slotUnlock:kind==='s'?B.spellUnlock:B.petUnlock;return S.best>=req[i];}
 function record(kind,it){const c=S.col[kind];c[it.t]=Math.max(c[it.t]??-1,it.g);}
