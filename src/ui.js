@@ -99,6 +99,7 @@ UI.rr=function(){const p=$('#mod .pan');const st=p?p.scrollTop:0;UI.render();con
 const SCREENS={};
 SCREENS.settings=()=>({t:'Settings',h:`
  <div class="sec"><div class="row" style="justify-content:space-between"><span>Vibration</span><span class="tog ${S.set.vib?'on':''}" onclick="S.set.vib=!S.set.vib;UI.rr()"><i></i></span></div>
+ <div class="row" style="justify-content:space-between;margin-top:10px"><span>Graphics <small style="color:var(--bone2)">(auto-lowers if laggy)</small></span><span><button class="pbtn" style="padding:4px 10px;font-size:13px" onclick="S.set.q=((S.set.q||0)+1)%4;resize();buildSquad();UI.rr()">${['High','Medium','Low','Lowest'][S.set.q||0]}</button></span></div>
  <div class="row" style="justify-content:space-between;margin-top:10px"><span>Eco mode <small style="color:var(--bone2)">(30 fps, fewer effects)</small></span><span class="tog ${S.set.eco?'on':''}" onclick="S.set.eco=!S.set.eco;UI.rr()"><i></i></span></div></div>
  <div class="sec"><h4>Save backup</h4><div class="hint" style="text-align:left">Copy this code somewhere safe. Paste it into Load to restore your progress on any device.</div>
  <div class="row"><button class="pbtn gold" style="flex:1" onclick="$('#svc').value=exportCode();$('#svc').select();try{navigator.clipboard.writeText($('#svc').value);toast('Save code copied')}catch(e){}">Save</button><button class="pbtn red" style="flex:1" onclick="try{importCode($('#svc').value);location.reload()}catch(e){toast('That code is not valid')}">Load</button></div>

@@ -1229,8 +1229,9 @@ const W={mode:'main',lich:{x:0,y:0,walk:0,cast:0},cam:0,units:[],foes:[],proj:[]
  modeT:0,modeMax:60,bossLv:1,bossHp:0,bossMax:1,wave:0,levelSpawned:0,over:false,result:null,bonusT:-1,bonusS:-1,useUpg:true};
 // ---------- Resize ----------
 
+const QDPR=[2,1.6,1.3,1];
 function resize(){
- DPR=Math.min(window.devicePixelRatio||1,3);CW=innerWidth;CH=innerHeight;
+ DPR=Math.min(window.devicePixelRatio||1,QDPR[Math.min(QDPR.length-1,(S&&S.set.q)||0)]);CW=innerWidth;CH=innerHeight;
  cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);cv.style.width=CW+'px';cv.style.height=CH+'px';
  SC=cv.width/122;WW=122;WH=cv.height/SC;GY=Math.round(WH*0.66);
  bg={};if(typeof clearSprCache==='function')clearSprCache();
@@ -1485,7 +1486,7 @@ function makeBg(b){
  s.fillStyle='rgba(0,0,0,0.08)';for(const [dx,dy,r] of [[-3,-2,2.6],[3.5,2.5,1.8],[1,-5,1.2],[-4,4,1.4]]){s.beginPath();s.arc(mx+dx,my+dy,r,0,7);s.fill();}
  // wispy clouds across moon
  s.fillStyle=rgba(b.sky[1],0.55);for(let i=0;i<3;i++){s.beginPath();s.ellipse(mx-14+i*14,my+6+i*3,14,1.6,0,0,7);s.fill();}
- const stars=[];for(let i=0;i<90;i++)stars.push({x:R()*WW,y:R()*GY*0.72,p:R()*6,r:R()<0.12?0.55:0.25+R()*0.2});
+ const stars=[];for(let i=0;i<90;i++){const st={x:R()*WW,y:R()*GY*0.72,p:R()*6,r:R()<0.12?0.55:0.25+R()*0.2};if(i<14)stars.push(st);else{s.globalAlpha=0.35+R()*0.5;s.fillStyle='#fffbe8';s.beginPath();s.arc(st.x,st.y,st.r,0,7);s.fill();s.globalAlpha=1;}}
  // far range + castle
  const [far,f]=cnv(TW,GY+2,BS);
  const ridge=(base,amp,step,col,top)=>{f.beginPath();f.moveTo(0,GY+2);let pts=[];for(let x=0;x<=TW;x+=step)pts.push([x,base-R()*amp]);pts[pts.length-1][1]=pts[0][1];f.lineTo(0,pts[0][1]);
@@ -1607,7 +1608,7 @@ function render(){
  // front fog
  fog(BG,1,GY+4,0.35);
  // coins
- for(const c of W.coins){const x=c.x-W.cam,y=c.y;E(w,x,y,1.1,1.1,lg(w,0,y-1,0,y+1,'#fff1a8','#c08a24'),0.25);}
+ w.fillStyle='#f2cf68';for(const c of W.coins){w.beginPath();w.arc(c.x-W.cam,c.y,1.1,0,7);w.fill();}
  w.globalCompositeOperation='lighter';for(const c of W.coins)glow(c.x,c.y,2,'#f2cf68',0.5);w.globalCompositeOperation='source-over';
  // hp bars
  for(const f of W.foes){if(f.dead||f.boss||f.hp>=f.max)continue;const h=artH(f.spr,f.sc),x=f.x-W.cam-6,y=f.y-h-3.4;
@@ -1626,7 +1627,7 @@ function render(){
 }
 function rr(x,y,ww,hh,r){w.beginPath();w.moveTo(x+r,y);w.arcTo(x+ww,y,x+ww,y+hh,r);w.arcTo(x+ww,y+hh,x,y+hh,r);w.arcTo(x,y+hh,x,y,r);w.arcTo(x,y,x+ww,y,r);w.fill();}
 function tile(img,off,y,tw,th){let x=-(((off%tw)+tw)%tw);for(;x<WW;x+=tw)w.drawImage(img,x,y,tw+0.3,th);}
-function fog(BG,par,y,a){const n=S.set.eco?2:4;for(let i=0;i<n;i++){const span=WW*1.8;const fx=((T*(3+i*2)-W.cam*par+i*71)%span+span)%span-WW*0.4;w.globalAlpha=a;w.drawImage(BG.puff,fx-45,y-5+i*2.5,90,12+i*2);}w.globalAlpha=1;}
+function fog(BG,par,y,a){const n=S.set.eco||(S.set.q||0)>=2?2:3;for(let i=0;i<n;i++){const span=WW*1.8;const fx=((T*(3+i*2)-W.cam*par+i*71)%span+span)%span-WW*0.4;w.globalAlpha=a;w.drawImage(BG.puff,fx-45,y-5+i*2.5,90,12+i*2);}w.globalAlpha=1;}
 // ---------- Actors ----------
 function drawLich(){const L=W.lich;const sk=SKINS[S.skin];const fl=Math.sin(T*2.2)*0.8;const walking=W.walkLeft>0||(L.walk&&L.lastX!==L.x);L.lastX=L.x;
  w.globalCompositeOperation='lighter';w.globalAlpha=0.35+Math.sin(T*2)*0.08;w.drawImage(dot(sk.g),L.x-W.cam-14,L.y-4,28,8);w.globalAlpha=1;w.globalCompositeOperation='source-over';
@@ -1763,6 +1764,7 @@ UI.rr=function(){const p=$('#mod .pan');const st=p?p.scrollTop:0;UI.render();con
 const SCREENS={};
 SCREENS.settings=()=>({t:'Settings',h:`
  <div class="sec"><div class="row" style="justify-content:space-between"><span>Vibration</span><span class="tog ${S.set.vib?'on':''}" onclick="S.set.vib=!S.set.vib;UI.rr()"><i></i></span></div>
+ <div class="row" style="justify-content:space-between;margin-top:10px"><span>Graphics <small style="color:var(--bone2)">(auto-lowers if laggy)</small></span><span><button class="pbtn" style="padding:4px 10px;font-size:13px" onclick="S.set.q=((S.set.q||0)+1)%4;resize();buildSquad();UI.rr()">${['High','Medium','Low','Lowest'][S.set.q||0]}</button></span></div>
  <div class="row" style="justify-content:space-between;margin-top:10px"><span>Eco mode <small style="color:var(--bone2)">(30 fps, fewer effects)</small></span><span class="tog ${S.set.eco?'on':''}" onclick="S.set.eco=!S.set.eco;UI.rr()"><i></i></span></div></div>
  <div class="sec"><h4>Save backup</h4><div class="hint" style="text-align:left">Copy this code somewhere safe. Paste it into Load to restore your progress on any device.</div>
  <div class="row"><button class="pbtn gold" style="flex:1" onclick="$('#svc').value=exportCode();$('#svc').select();try{navigator.clipboard.writeText($('#svc').value);toast('Save code copied')}catch(e){}">Save</button><button class="pbtn red" style="flex:1" onclick="try{importCode($('#svc').value);location.reload()}catch(e){toast('That code is not valid')}">Load</button></div>
@@ -1972,11 +1974,15 @@ function offlineProgress(){
 }
 function buyOffline(){for(let n=0;n<200;n++){const ks=['p','s','m'].sort((a,b)=>upCost(a)-upCost(b));const c=upCost(ks[0]);if(S.coins<c)break;S.coins-=c;S.lv[ks[0]]++;}}
 let lastT=0,acc=0,saveT=0,autoT=0;
+// adaptive quality: if the phone can't keep ~40fps, lower the canvas resolution a step (max 3 steps)
+let pfT=0,pfN=0,pfSlow=0;
+function perfWatch(dt){if(document.hidden)return;pfT+=dt;pfN++;if(pfT<2.5)return;const fps=pfN/pfT;pfT=0;pfN=0;
+ const target=S.set.eco?26:40;if(fps<target){pfSlow++;if(pfSlow>=2&&(S.set.q||0)<3){S.set.q=(S.set.q||0)+1;pfSlow=0;resize();if(W.mode==='main'){W.lich.y=GY;buildSquad();}saveState();}}else pfSlow=0;}
 function frame(ts){
  requestAnimationFrame(frame);
  let dt=Math.min(0.05,(ts-lastT)/1000||0);
  if(S.set.eco){acc+=dt;lastT=ts;if(acc<1/31)return;dt=Math.min(0.05,acc);acc=0;}else lastT=ts;
- update(dt);render();UI.tick();
+ update(dt);render();UI.tick();perfWatch(dt);
  autoT+=dt;if(autoT>0.4){autoT=0;if(W.mode==='main')autoUpgrade();}
  saveT+=dt;if(saveT>10){saveT=0;saveState();}
 }

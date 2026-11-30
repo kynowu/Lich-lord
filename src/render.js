@@ -20,7 +20,7 @@ function makeBg(b){
  s.fillStyle='rgba(0,0,0,0.08)';for(const [dx,dy,r] of [[-3,-2,2.6],[3.5,2.5,1.8],[1,-5,1.2],[-4,4,1.4]]){s.beginPath();s.arc(mx+dx,my+dy,r,0,7);s.fill();}
  // wispy clouds across moon
  s.fillStyle=rgba(b.sky[1],0.55);for(let i=0;i<3;i++){s.beginPath();s.ellipse(mx-14+i*14,my+6+i*3,14,1.6,0,0,7);s.fill();}
- const stars=[];for(let i=0;i<90;i++)stars.push({x:R()*WW,y:R()*GY*0.72,p:R()*6,r:R()<0.12?0.55:0.25+R()*0.2});
+ const stars=[];for(let i=0;i<90;i++){const st={x:R()*WW,y:R()*GY*0.72,p:R()*6,r:R()<0.12?0.55:0.25+R()*0.2};if(i<14)stars.push(st);else{s.globalAlpha=0.35+R()*0.5;s.fillStyle='#fffbe8';s.beginPath();s.arc(st.x,st.y,st.r,0,7);s.fill();s.globalAlpha=1;}}
  // far range + castle
  const [far,f]=cnv(TW,GY+2,BS);
  const ridge=(base,amp,step,col,top)=>{f.beginPath();f.moveTo(0,GY+2);let pts=[];for(let x=0;x<=TW;x+=step)pts.push([x,base-R()*amp]);pts[pts.length-1][1]=pts[0][1];f.lineTo(0,pts[0][1]);
@@ -142,7 +142,7 @@ function render(){
  // front fog
  fog(BG,1,GY+4,0.35);
  // coins
- for(const c of W.coins){const x=c.x-W.cam,y=c.y;E(w,x,y,1.1,1.1,lg(w,0,y-1,0,y+1,'#fff1a8','#c08a24'),0.25);}
+ w.fillStyle='#f2cf68';for(const c of W.coins){w.beginPath();w.arc(c.x-W.cam,c.y,1.1,0,7);w.fill();}
  w.globalCompositeOperation='lighter';for(const c of W.coins)glow(c.x,c.y,2,'#f2cf68',0.5);w.globalCompositeOperation='source-over';
  // hp bars
  for(const f of W.foes){if(f.dead||f.boss||f.hp>=f.max)continue;const h=artH(f.spr,f.sc),x=f.x-W.cam-6,y=f.y-h-3.4;
@@ -161,7 +161,7 @@ function render(){
 }
 function rr(x,y,ww,hh,r){w.beginPath();w.moveTo(x+r,y);w.arcTo(x+ww,y,x+ww,y+hh,r);w.arcTo(x+ww,y+hh,x,y+hh,r);w.arcTo(x,y+hh,x,y,r);w.arcTo(x,y,x+ww,y,r);w.fill();}
 function tile(img,off,y,tw,th){let x=-(((off%tw)+tw)%tw);for(;x<WW;x+=tw)w.drawImage(img,x,y,tw+0.3,th);}
-function fog(BG,par,y,a){const n=S.set.eco?2:4;for(let i=0;i<n;i++){const span=WW*1.8;const fx=((T*(3+i*2)-W.cam*par+i*71)%span+span)%span-WW*0.4;w.globalAlpha=a;w.drawImage(BG.puff,fx-45,y-5+i*2.5,90,12+i*2);}w.globalAlpha=1;}
+function fog(BG,par,y,a){const n=S.set.eco||(S.set.q||0)>=2?2:3;for(let i=0;i<n;i++){const span=WW*1.8;const fx=((T*(3+i*2)-W.cam*par+i*71)%span+span)%span-WW*0.4;w.globalAlpha=a;w.drawImage(BG.puff,fx-45,y-5+i*2.5,90,12+i*2);}w.globalAlpha=1;}
 // ---------- Actors ----------
 function drawLich(){const L=W.lich;const sk=SKINS[S.skin];const fl=Math.sin(T*2.2)*0.8;const walking=W.walkLeft>0||(L.walk&&L.lastX!==L.x);L.lastX=L.x;
  w.globalCompositeOperation='lighter';w.globalAlpha=0.35+Math.sin(T*2)*0.08;w.drawImage(dot(sk.g),L.x-W.cam-14,L.y-4,28,8);w.globalAlpha=1;w.globalCompositeOperation='source-over';

@@ -11,8 +11,9 @@ const W={mode:'main',lich:{x:0,y:0,walk:0,cast:0},cam:0,units:[],foes:[],proj:[]
  modeT:0,modeMax:60,bossLv:1,bossHp:0,bossMax:1,wave:0,levelSpawned:0,over:false,result:null,bonusT:-1,bonusS:-1,useUpg:true};
 // ---------- Resize ----------
 
+const QDPR=[2,1.6,1.3,1];
 function resize(){
- DPR=Math.min(window.devicePixelRatio||1,3);CW=innerWidth;CH=innerHeight;
+ DPR=Math.min(window.devicePixelRatio||1,QDPR[Math.min(QDPR.length-1,(S&&S.set.q)||0)]);CW=innerWidth;CH=innerHeight;
  cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);cv.style.width=CW+'px';cv.style.height=CH+'px';
  SC=cv.width/122;WW=122;WH=cv.height/SC;GY=Math.round(WH*0.66);
  bg={};if(typeof clearSprCache==='function')clearSprCache();

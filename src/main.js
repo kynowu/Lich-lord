@@ -21,11 +21,15 @@ function offlineProgress(){
 }
 function buyOffline(){for(let n=0;n<200;n++){const ks=['p','s','m'].sort((a,b)=>upCost(a)-upCost(b));const c=upCost(ks[0]);if(S.coins<c)break;S.coins-=c;S.lv[ks[0]]++;}}
 let lastT=0,acc=0,saveT=0,autoT=0;
+// adaptive quality: if the phone can't keep ~40fps, lower the canvas resolution a step (max 3 steps)
+let pfT=0,pfN=0,pfSlow=0;
+function perfWatch(dt){if(document.hidden)return;pfT+=dt;pfN++;if(pfT<2.5)return;const fps=pfN/pfT;pfT=0;pfN=0;
+ const target=S.set.eco?26:40;if(fps<target){pfSlow++;if(pfSlow>=2&&(S.set.q||0)<3){S.set.q=(S.set.q||0)+1;pfSlow=0;resize();if(W.mode==='main'){W.lich.y=GY;buildSquad();}saveState();}}else pfSlow=0;}
 function frame(ts){
  requestAnimationFrame(frame);
  let dt=Math.min(0.05,(ts-lastT)/1000||0);
  if(S.set.eco){acc+=dt;lastT=ts;if(acc<1/31)return;dt=Math.min(0.05,acc);acc=0;}else lastT=ts;
- update(dt);render();UI.tick();
+ update(dt);render();UI.tick();perfWatch(dt);
  autoT+=dt;if(autoT>0.4){autoT=0;if(W.mode==='main')autoUpgrade();}
  saveT+=dt;if(saveT>10){saveT=0;saveState();}
 }
