@@ -136,6 +136,8 @@ body.inmode #mh,body.inmode #mhExit{display:block}
 .it img{width:84%;height:84%;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
 .it .gl{position:absolute;left:3px;top:1px;font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 0 #000,0 0 3px #000}
 .it .tn{position:absolute;right:3px;bottom:1px;left:3px;font-size:9px;text-align:right;color:#fff;text-shadow:0 1px 0 #000,0 0 3px #000;white-space:nowrap;overflow:hidden}
+.it.fresh{animation:fr .55s cubic-bezier(.2,1.6,.4,1) backwards;box-shadow:0 0 0 3px #fff,0 0 16px var(--gc)}
+@keyframes fr{from{transform:scale(.2) rotate(-12deg);opacity:0}}
 .it.sel{outline:3px solid #fff;outline-offset:1px;animation:sel .6s infinite alternate}
 @keyframes sel{to{outline-color:var(--grn)}}
 .it.mt{box-shadow:0 0 0 3px var(--grn),0 0 12px var(--grn)}

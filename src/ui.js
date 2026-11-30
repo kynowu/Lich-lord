@@ -5,7 +5,8 @@ const KN={u:'Undead',s:'Spells',p:'Pets'};
 const UI={dirty:true,sel:null,kind:'u',vaultMode:false,screen:null};
 function itemIcon(k,t){return k==='u'?ICON['s_'+UNDEAD[t].spr]:k==='s'?ICON[SPELL_IC[t]]:ICON['s_'+PETS[t].spr];}
 function itemName(k,t){return (k==='u'?UNDEAD:k==='s'?SPELLS:PETS)[t].n;}
-function itHtml(k,it,attrs=''){const G=GRADES[it.g];return `<div class="it g${it.g}" style="--gc:${G.c};--gc2:${G.c2}" ${attrs}><img class="px" src="${itemIcon(k,it.t)}"><span class="gl">${GA[it.g]}</span><span class="tn">${itemName(k,it.t)}</span></div>`;}
+const FRESH=new WeakSet();
+function itHtml(k,it,attrs=''){const G=GRADES[it.g];return `<div class="it g${it.g}${FRESH.has(it)?' fresh':''}" style="--gc:${G.c};--gc2:${G.c2}" ${attrs}><img class="px" src="${itemIcon(k,it.t)}"><span class="gl">${GA[it.g]}</span><span class="tn">${itemName(k,it.t)}</span></div>`;}
 function toast(m){document.querySelectorAll('.toast').forEach(e=>e.remove());const d=document.createElement('div');d.className='toast';d.innerHTML=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2300);}
 UI.toast=toast;
 function curPop(id){const e=$('#'+id);if(e){e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');}}
@@ -190,7 +191,7 @@ function bindGear(k){
  document.querySelectorAll('#mod [data-i]').forEach(e=>e.onclick=()=>tapInv(k,+e.dataset.i));
  document.querySelectorAll('#mod [data-e]').forEach(e=>e.onclick=()=>tapEq(k,+e.dataset.e));
 }
-function mergeUp(k,it){it.g++;const pool=(k==='u'?UNDEAD:k==='s'?SPELLS:PETS).length;it.t=Math.floor(Math.random()*pool);record(k,it);mprog('merge');return it;}
+function mergeUp(k,it){FRESH.add(it);setTimeout(()=>FRESH.delete(it),900);it.g++;const pool=(k==='u'?UNDEAD:k==='s'?SPELLS:PETS).length;it.t=Math.floor(Math.random()*pool);record(k,it);mprog('merge');return it;}
 function mergedMsg(k,it){return `Merged into <b style="color:${GRADES[it.g].c}">${GRADES[it.g].n} ${itemName(k,it.t)}</b>!`;}
 function tapInv(k,i){const inv=S.inv[k],eq=S.eq[k],sel=UI.sel,it=inv[i];
  if(sel&&sel.i!=null&&sel.i!==i&&it&&inv[sel.i]&&inv[sel.i].g===it.g&&it.g<MAXG){mergeUp(k,it);inv[sel.i]=null;UI.sel=null;vib(20);toast(mergedMsg(k,it));}
@@ -214,7 +215,9 @@ function summon(k,n,tix){const cost=tix?0:n===10?900:100;if(!S.tix)S.tix={u:0,s:
  if(tix)S.tix[k]-=n;else S.gems-=cost;mprog('summon',n);const got=[];const pool=(k==='u'?UNDEAD:k==='s'?SPELLS:PETS).length;
  for(let j=0;j<n;j++){const it={t:Math.floor(Math.random()*pool),g:0};const i=inv.indexOf(null);inv[i]=it;record(k,it);got.push(it);}
  if(S.pk.merge&&S.am[k])mergeAll(k,true);
- UI.sel=null;UI.open('reveal',{k,got});vib(25);}
+ UI.sel=null;got.forEach(it=>FRESH.add(it));const best=got.reduce((a,b)=>b.g>a.g?b:a,got[0]);
+ toast(n===1?`Summoned <b style="color:${GRADES[got[0].g].c}">${itemName(k,got[0].t)}</b>`:`Summoned ${n} ${KN[k].toLowerCase()}`);
+ if(UI.screen==='gear'&&UI.arg===k)UI.rr();else UI.open('gear',k);vib(25);setTimeout(()=>got.forEach(it=>FRESH.delete(it)),900);}
 SCREENS.reveal=({k,got})=>({mid:1,t:'Summoned!',h:`<div class="reveal">${got.map((it,i)=>itHtml(k,it,`style="animation-delay:${i*0.07}s"`)).join('')}</div><div class="row"><button class="pbtn gold" style="flex:1" onclick="${S.tix&&S.tix[k]?`summon('${k}',Math.min(10,S.tix['${k}']),true)`:`summon('${k}',${got.length})`}">${S.tix&&S.tix[k]?'Use ticket':'Again'}</button><button class="pbtn go" style="flex:1" onclick="UI.open('gear','${k}')">OK</button></div>`});
 SCREENS.vault=(k)=>{const v=S.vault[k],inv=S.inv[k],open=S.vaultOpen[k];const sel=UI.sel;
  let h=`<div class="hint">Items in the vault are never auto-merged. Tap a bag item, then an empty vault slot. Tap a vault item to take it out.</div><div class="sec"><h4>Vault</h4><div class="grid">`;
