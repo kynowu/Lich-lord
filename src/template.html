@@ -27,9 +27,30 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
 /* top bar */
 #top{top:calc(var(--sat) + 6px);left:6px;right:6px;display:flex;align-items:flex-start;gap:6px;pointer-events:none}
 #top>*{pointer-events:auto}
-#gearB{width:38px;height:38px;padding:0;display:grid;place-items:center}
-#gearB img{width:22px;height:22px}
-#stagePill{flex:1;text-align:center;margin-top:-2px}
+#gearB,#trophyB{width:38px;height:38px;padding:0;display:grid;place-items:center}
+#gearB img,#trophyB img{width:22px;height:22px}
+#trophyB .dot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid var(--ink);display:none;box-shadow:0 0 6px var(--red)}
+#trophyB.alert .dot{display:block}
+.ach-t{display:inline-block;font-size:11px;font-weight:700;color:var(--gold);margin-left:4px}
+.li.done{opacity:.6}
+#stagePill{flex:1;text-align:center;margin-top:-2px;position:relative;cursor:pointer}
+#stagePill .dot{position:absolute;top:18px;right:18%;width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid var(--ink);display:none;box-shadow:0 0 6px var(--red)}
+#stagePill.alert .dot{display:block}
+.road{display:flex;overflow-x:auto;padding:12px 6px 14px;margin:0 -6px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.rn{flex:none;width:96px;text-align:center;position:relative;padding-top:4px}
+.rn .rl{position:absolute;top:18px;left:0;right:0;height:5px;background:#2a1a3e;border-top:1px solid #000;border-bottom:1px solid #000}
+.rn.got .rl,.rn.ready .rl{background:linear-gradient(90deg,var(--grn2),var(--grn))}
+.rn .rd{position:relative;margin:0 auto;width:30px;height:30px;border-radius:50%;background:#2a1a3e;border:3px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff}
+.rn.big .rd{width:36px;height:36px;margin-top:-3px;background:#4a2a6e}
+.rn.got .rd{background:var(--grn2)}
+.rn.ready .rd{background:var(--gold);color:#2a1a04;animation:pul2 1s infinite;box-shadow:0 0 12px var(--gold)}
+@keyframes pul2{50%{transform:scale(1.15)}}
+.rn .rs{font-size:12px;font-weight:600;margin-top:6px}
+.rn .rc{margin:6px 6px 0;background:rgba(13,7,20,.6);border:2px solid #2a1a3e;border-radius:9px;padding:6px 2px;font-size:12.5px;font-weight:600;line-height:1.55}
+.rn.ready .rc{border-color:var(--gold);box-shadow:0 0 10px rgba(242,207,104,.35)}
+.rn.got .rc{opacity:.45}
+.rn.lock .rc{opacity:.75}
+.rn .rb{margin:6px 10px 0;background:linear-gradient(#58c44a,#2a8a30);border:2px solid var(--ink);border-radius:7px;font-size:13px;font-weight:700;color:#08140a;padding:3px 0}
 #dots{display:flex;align-items:center;justify-content:center;gap:0;margin:2px auto 0;width:160px}
 #dots i{flex:1;height:4px;background:#2a1a3e;border-top:1px solid #000;border-bottom:1px solid #000}
 #dots b{width:12px;height:12px;border:2px solid var(--ink);background:#2a1a3e;transform:rotate(45deg);flex:none;margin:0 -1px}
@@ -173,7 +194,7 @@ textarea{width:100%;height:90px;background:#0d0714;color:var(--bone);border:2px 
 <canvas id="cv"></canvas><div id="vig"></div>
 <div id="load"><div><img id="ldImg"><h1>LICH LORD</h1><p>Idle Undead</p></div></div>
 <div id="top" class="ui">
- <button id="gearB" class="pbtn"></button>
+ <button id="gearB" class="pbtn"></button><button id="trophyB" class="pbtn"><i class="dot"></i></button>
  <div id="stagePill"><div id="dots"></div><div id="stageTx">Stage 1-1</div><div id="biomeTx"></div></div>
  <div id="curr"></div>
 </div>

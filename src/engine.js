@@ -139,7 +139,7 @@ function nextWave(){W.wave++;const idx=Math.floor(W.wave*1.6);const n=Math.min(2
 }
 function endMode(win){
  if(W.result)return;let r={win,mode:W.mode};
- if(W.mode==='wb'){const lv=W.bossLv;r.lv=lv;S.wb.best=Math.max(S.wb.best,lv);const newSeals=sealsFor(lv)-sealsFor(S.wb.claimed);if(newSeals>0){S.seals+=newSeals;r.seals=newSeals;S.wb.claimed=Math.max(S.wb.claimed,lv);}}
+ if(W.mode==='wb'){const lv=W.bossLv;r.lv=lv;S.wb.best=Math.max(S.wb.best,lv);S.stats.wbBest=Math.max(S.stats.wbBest||0,lv);const newSeals=sealsFor(lv)-sealsFor(S.wb.claimed);if(newSeals>0){S.seals+=newSeals;r.seals=newSeals;S.wb.claimed=Math.max(S.wb.claimed,lv);}}
  if(W.mode==='bl'&&win){r.gems=100+5*S.bl;S.gems+=r.gems;r.n=S.bl;S.bl++;}
  if(W.mode==='lvl'&&win){r.gems=30+S.lvl;S.gems+=r.gems;r.n=S.lvl;S.lvl++;}
  if(W.mode==='wave'){r.wave=W.wave-1;S.wave.best=Math.max(S.wave.best,r.wave);let g=0;while(S.wave.ms+5<=r.wave){S.wave.ms+=5;g+=40+S.wave.ms*4;}if(g){S.gems+=g;r.gems=g;}}

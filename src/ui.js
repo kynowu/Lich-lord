@@ -12,6 +12,8 @@ function curPop(id){const e=$('#'+id);if(e){e.classList.remove('pop');void e.off
 // ---------- Build static HUD ----------
 UI.init=function(){
  $('#gearB').innerHTML=ic('gear');$('#gearB').onclick=()=>UI.open('settings');
+ $('#trophyB').insertAdjacentHTML('afterbegin',ic('trophy'));$('#trophyB').onclick=()=>UI.open('ach');
+ $('#stagePill').onclick=()=>UI.open('road');$('#stagePill').insertAdjacentHTML('beforeend','<i class="dot"></i>');
  $('#ldImg').src=ICON.s_lich;
  $('#curr').innerHTML=`<div class="cur num" id="cCoin">${ic('coin')}<span></span></div><div class="cur num" id="cGem">${ic('gem')}<span></span></div>`;
  $('#cGem').onclick=()=>UI.open('shop');
@@ -65,6 +67,8 @@ UI.tick=function(){
  $('#ritB span').textContent=ritualOn()?fmtT((S.ritualEnd-Date.now())/1000):'x4';$('#ritB').classList.toggle('on',ritualOn());
  // alerts
  $('#sb_login').classList.toggle('alert',S.login.last!==today());
+ $('#trophyB').classList.toggle('alert',achClaimable()>0);
+ $('#stagePill').classList.toggle('alert',roadClaimable()>0);
  $('#sb_miss').classList.toggle('alert',missClaimable()>0);
  $('#sb_shop').classList.toggle('alert',S.shopFree!==today());
  $('#sb_rebirth').classList.toggle('alert',S.maxStage>=B.rbMin&&B.souls(S.maxStage)>=Math.max(10,B.rbUp[0].cost(S.rb.rp)));
@@ -177,6 +181,7 @@ SCREENS.gear=(k)=>{
  <button class="pbtn" onclick="UI.open('col','${k}')">Book</button>
  <span style="flex:1"></span>
  <span class="tog ${S.pk.merge&&S.am[k]?'on':''}" onclick="if(!S.pk.merge){toast('Unlock Auto Merge in the Shop');return}S.am['${k}']=!S.am['${k}'];UI.rr()"><span>Auto</span><i></i></span></div>
+ ${(S.tix&&S.tix[k])?`<button class="pbtn go" style="width:100%;margin-top:10px" onclick="summon('${k}',${Math.min(10,S.tix[k])},true)">Free summon ×${Math.min(10,S.tix[k])} <small>(${S.tix[k]} tickets)</small></button>`:''}
  <div class="row" style="margin-top:10px"><button class="pbtn gold" style="flex:1" onclick="summon('${k}',1)">Summon ${ic('gem')} 100</button><button class="pbtn gold" style="flex:1" onclick="summon('${k}',10)">Summon x10 ${ic('gem')} 900</button></div>
  <div class="hint">Summons are always ${GRADES[0].n}. Merge two of a grade to raise it. Gems: <b>${fmt(S.gems)}</b></div>`;
  return {t:KN[k],sub:k==='u'?'Your army of the dead':k==='s'?'Tap a spell slot in battle to cast':'Pets collect coins and grant boons',h,after:()=>bindGear(k)};
@@ -202,13 +207,13 @@ function mergeAll(k,silent){const inv=S.inv[k];let n=0;
  for(let g=0;g<MAXG;g++){let idx=[];inv.forEach((it,i)=>{if(it&&it.g===g)idx.push(i);});
   while(idx.length>=2){const a=idx.shift(),b=idx.shift();inv[a].g++;record(k,inv[a]);inv[b]=null;n++;mprog('merge');}}
  if(n&&!silent)toast(`Merged ${n} time${n>1?'s':''}`);return n;}
-function summon(k,n){const cost=n===10?900:100;if(S.gems<cost){toast('Not enough gems');return;}
+function summon(k,n,tix){const cost=tix?0:n===10?900:100;if(!S.tix)S.tix={u:0,s:0,p:0};if(tix){n=Math.min(n,S.tix[k]);if(n<=0)return;}else if(S.gems<cost){toast('Not enough gems');return;}
  const inv=S.inv[k];const free=inv.filter(x=>!x).length;if(free<n){if(S.am[k]&&S.pk.merge)mergeAll(k,true);if(inv.filter(x=>!x).length<n){toast('Bag full: merge or vault some first');UI.rr();return;}}
- S.gems-=cost;mprog('summon',n);const got=[];const pool=(k==='u'?UNDEAD:k==='s'?SPELLS:PETS).length;
+ if(tix)S.tix[k]-=n;else S.gems-=cost;mprog('summon',n);const got=[];const pool=(k==='u'?UNDEAD:k==='s'?SPELLS:PETS).length;
  for(let j=0;j<n;j++){const it={t:Math.floor(Math.random()*pool),g:0};const i=inv.indexOf(null);inv[i]=it;record(k,it);got.push(it);}
  if(S.pk.merge&&S.am[k])mergeAll(k,true);
  UI.sel=null;UI.open('reveal',{k,got});vib(25);}
-SCREENS.reveal=({k,got})=>({mid:1,t:'Summoned!',h:`<div class="reveal">${got.map((it,i)=>itHtml(k,it,`style="animation-delay:${i*0.07}s"`)).join('')}</div><div class="row"><button class="pbtn gold" style="flex:1" onclick="summon('${k}',${got.length})">Again</button><button class="pbtn go" style="flex:1" onclick="UI.open('gear','${k}')">OK</button></div>`});
+SCREENS.reveal=({k,got})=>({mid:1,t:'Summoned!',h:`<div class="reveal">${got.map((it,i)=>itHtml(k,it,`style="animation-delay:${i*0.07}s"`)).join('')}</div><div class="row"><button class="pbtn gold" style="flex:1" onclick="${S.tix&&S.tix[k]?`summon('${k}',Math.min(10,S.tix['${k}']),true)`:`summon('${k}',${got.length})`}">${S.tix&&S.tix[k]?'Use ticket':'Again'}</button><button class="pbtn go" style="flex:1" onclick="UI.open('gear','${k}')">OK</button></div>`});
 SCREENS.vault=(k)=>{const v=S.vault[k],inv=S.inv[k],open=S.vaultOpen[k];const sel=UI.sel;
  let h=`<div class="hint">Items in the vault are never auto-merged. Tap a bag item, then an empty vault slot. Tap a vault item to take it out.</div><div class="sec"><h4>Vault</h4><div class="grid">`;
  v.forEach((it,i)=>{if(i>=open){h+=i===open?`<div class="cell lk" onclick="if(S.gems<50){toast('Not enough gems');return}S.gems-=50;S.vaultOpen['${k}']++;UI.rr()" style="background:#1f6b5f">${ic('gem')}<small>50</small></div>`:`<div class="cell lk">${ic('lock')}</div>`;return;}
@@ -285,3 +290,63 @@ SCREENS.offline=(o)=>({mid:1,t:'Welcome Back!',sub:fmtT(o.secs)+' away',h:`<div 
  <div class="lst"><div class="li"><div class="tx"><b>Power</b></div>Lv.${o.l0.p} › <b class="gt">Lv.${S.lv.p}</b></div><div class="li"><div class="tx"><b>Speed</b></div>Lv.${o.l0.s} › <b class="gt">Lv.${S.lv.s}</b></div><div class="li"><div class="tx"><b>Money</b></div>Lv.${o.l0.m} › <b class="gt">Lv.${S.lv.m}</b></div></div>
  <p style="text-align:center" class="big">${ic('coin')} +${fmt(o.coins)}</p><div class="hint">Offline progress won't pass your furthest stage. Cap: ${8+S.rb.rv}h</div>
  <button class="pbtn go" style="width:100%" onclick="UI.close()">Collect</button>`});
+
+// ---------- Achievements ----------
+const maxG=k=>Math.max(-1,...Object.values(S.col[k]||{}));
+const colCount=()=>['u','s','p'].reduce((n,k)=>n+Object.values(S.col[k]||{}).reduce((m,g)=>m+g+1,0),0);
+const ACH=[
+ {id:'kill',n:'Slayer',d:'Slay crusaders',ic:'s_foot',v:()=>S.stats.kills||0,t:[[1e3,30],[1e4,60],[1e5,120],[1e6,250],[1e7,500]]},
+ {id:'stage',n:'Deep Crusade',d:'Reach a stage',ic:'flag',v:()=>S.best,t:[[10,30],[25,60],[50,100],[75,160],[100,250],[150,400],[200,600]]},
+ {id:'reb',n:'Undying Cycle',d:'Rebirth',ic:'rebirth',v:()=>S.rebirths,t:[[1,50],[5,80],[10,120],[25,200],[50,300],[100,500]]},
+ {id:'gu',n:'Army of Darkness',d:'Raise an undead to a grade',ic:'s_knight',v:()=>maxG('u'),g:1,t:[[1,30],[3,80],[5,160],[7,300],[9,600]]},
+ {id:'gs',n:'Grimoire',d:'Raise a spell to a grade',ic:'book',v:()=>maxG('s'),g:1,t:[[1,30],[3,80],[5,160],[7,300],[9,600]]},
+ {id:'gp',n:'Beastmaster',d:'Raise a pet to a grade',ic:'s_hound',v:()=>maxG('p'),g:1,t:[[1,30],[3,80],[5,160],[7,300],[9,600]]},
+ {id:'book',n:'Book of the Dead',d:'Discover entries in the Book',ic:'scroll',v:colCount,t:[[10,30],[25,60],[50,120],[100,250],[150,400],[210,700]]},
+ {id:'sum',n:'Summoner',d:'Summon',ic:'gem',v:()=>S.stats.summon||0,t:[[10,30],[50,60],[200,120],[1000,300]]},
+ {id:'mrg',n:'Alchemist',d:'Merge items',ic:'s_skel',v:()=>S.stats.merge||0,t:[[25,30],[100,60],[500,150],[2500,400]]},
+ {id:'cast',n:'Spellweaver',d:'Cast spells',ic:'bolt',v:()=>S.stats.cast||0,t:[[100,30],[1000,60],[1e4,150],[5e4,300]]},
+ {id:'star',n:'Star Forger',d:'Total slot stars',ic:'star',v:()=>S.stars.u.concat(S.stars.s).reduce((a,b)=>a+b,0),t:[[1,40],[5,80],[10,150],[20,300],[40,600]]},
+ {id:'wb',n:'Bane of the Order',d:'Weekly Boss level reached',ic:'boss',v:()=>Math.max(S.stats.wbBest||0,S.wb.best||0),t:[[5,40],[10,80],[20,160],[35,300],[50,500]]},
+ {id:'wave',n:'Hold the Line',d:'Survive to a wave',ic:'wave',v:()=>S.wave.best,t:[[10,40],[25,80],[50,160],[100,300]]},
+ {id:'lvl',n:'Trialist',d:'Clear Levels',ic:'s_paladin',v:()=>S.lvl-1,t:[[5,30],[15,60],[30,120],[60,250],[100,400]]},
+ {id:'bl',n:'Bossbreaker',d:'Clear Boss Levels',ic:'bosslv',v:()=>S.bl-1,t:[[3,40],[10,100],[25,200],[50,400]]},
+ {id:'upg',n:'Ever Stronger',d:'Buy upgrades',ic:'s_zombie',v:()=>S.stats.upg||0,t:[[100,30],[1000,60],[5000,150],[2e4,300]]},
+ {id:'login',n:'Devotee',d:'Claim daily offerings',ic:'cal',v:()=>S.login.day,t:[[7,60],[30,200],[100,500]]},
+];
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII'];
+function achTier(a){return (S.ach||{})[a.id]||0;}
+function achReady(a){const k=achTier(a);return k<a.t.length&&a.v()>=a.t[k][0];}
+function achClaimable(){if(!S.ach)S.ach={};let n=0;for(const a of ACH)if(achReady(a))n++;return n;}
+function achGoal(a,g){return a.g?GRADES[g].n:fmt(g);}
+function claimAch(id,silent){const a=ACH.find(x=>x.id===id);if(!a||!achReady(a))return 0;const r=a.t[achTier(a)][1];S.ach[a.id]=achTier(a)+1;S.gems+=r;if(!silent){toast(`${a.n} ${ROMAN[achTier(a)-1]}: <b class="gt">+${r}</b> gems`);vib(25);UI.rr();}return r;}
+function claimAllAch(){let g=0;let guard=0;while(achClaimable()&&guard++<200)for(const a of ACH)g+=claimAch(a.id,true);if(g){toast(`Claimed <b class="gt">+${g}</b> gems`);vib(35);}UI.rr();}
+SCREENS.ach=()=>{if(!S.ach)S.ach={};const n=achClaimable();let done=0,total=0;
+ let h=n?`<button class="pbtn go" style="width:100%;margin-bottom:10px;font-size:16px" onclick="claimAllAch()">Claim all (${n})</button>`:'';
+ const list=ACH.map(a=>{const k=achTier(a),max=k>=a.t.length,ready=achReady(a);total+=a.t.length;done+=k;return {a,k,max,ready};})
+  .sort((x,y)=>(y.ready-x.ready)||(x.max-y.max));
+ h+='<div class="lst">';
+ for(const {a,k,max,ready} of list){const v=a.v();
+  if(max){h+=`<div class="li done"><div class="ii">${ic(a.ic)}</div><div class="tx"><b>${a.n}<span class="ach-t">${ROMAN[a.t.length-1]} ✓</span></b><span>${a.d}: complete</span></div></div>`;continue;}
+  const [goal,rw]=a.t[k];const prev=k?a.t[k-1][0]:0;const pct=a.g?Math.min(1,(Math.max(0,v)+1)/(goal+1)):Math.min(1,Math.max(0,(v-prev)/(goal-prev)));
+  h+=`<div class="li"><div class="ii">${ic(a.ic)}</div><div class="tx"><b>${a.n}<span class="ach-t">${ROMAN[k]}</span></b><span>${a.d}: ${a.g?`${v>=0?GRADES[Math.min(v,MAXG)].n:'none'} / ${achGoal(a,goal)}`:`${fmt(Math.max(0,v))} / ${fmt(goal)}`} · ${rw} gems</span><div class="bar"><i style="width:${pct*100}%"></i></div></div>
+   <button class="pbtn ${ready?'go':'off'}" onclick="claimAch('${a.id}')">${ready?'Claim':ic('gem')+' '+rw}</button></div>`;}
+ h+='</div>';
+ return {t:'Trophies',sub:`${done}/${total} tiers earned`,h};};
+
+// ---------- Crusade Road (stage reward track) ----------
+const ROAD_KIND=['u','s','p'];
+function roadNode(i){const st=(i+1)*10,n=i+1;const r={st,gems:40+20*n};
+ if(n%2===0)r.seals=15+8*n;if(n%3===0)r.tix={k:ROAD_KIND[(n/3-1)%3],n:5};if(n%5===0)r.souls=Math.max(10,Math.floor(B.souls(st)*0.08));return r;}
+function roadClaimable(){if(!S.road)S.road={};let n=0;for(let i=0;(i+1)*10<=S.best;i++)if(!S.road[i])n++;return n;}
+function roadLabel(r){const p=[`${ic('gem')}${r.gems}`];if(r.seals)p.push(`${ic('seal')}${r.seals}`);if(r.tix)p.push(`${ic(r.tix.k==='u'?'s_zombie':r.tix.k==='s'?'book':'s_hound')}×${r.tix.n}`);if(r.souls)p.push(`${ic('soul')}${fmt(r.souls)}`);return p.join('<br>');}
+function claimRoad(i,silent){if(!S.road)S.road={};const r=roadNode(i);if(S.road[i]||S.best<r.st)return null;S.road[i]=1;S.gems+=r.gems;if(r.seals)S.seals+=r.seals;if(r.souls)S.souls+=r.souls;if(r.tix){if(!S.tix)S.tix={u:0,s:0,p:0};S.tix[r.tix.k]+=r.tix.n;}
+ if(!silent){toast(`Stage ${r.st} rewards claimed!`);vib(30);UI.rr();}return r;}
+function claimAllRoad(){let c=0;for(let i=0;(i+1)*10<=S.best;i++)if(claimRoad(i,true))c++;if(c){toast(`Claimed ${c} reward${c>1?'s':''}`);vib(35);}UI.rr();}
+SCREENS.road=()=>{if(!S.road)S.road={};const reach=Math.floor(S.best/10);const last=Math.max(reach+6,10);const n=roadClaimable();
+ let h=`<div class="hint">Rewards for reaching new stages. Progress counts your best stage ever, so rebirth never resets it.</div>`;
+ if(n)h+=`<button class="pbtn go" style="width:100%;margin:6px 0 10px;font-size:16px" onclick="claimAllRoad()">Claim all (${n})</button>`;
+ h+=`<div class="road" id="road">`;
+ for(let i=0;i<last;i++){const r=roadNode(i);const got=S.road[i],ok=S.best>=r.st;const st=got?'got':ok?'ready':'lock';const big=(i+1)%5===0;
+  h+=`<div class="rn ${st} ${big?'big':''}" ${st==='ready'?`onclick="claimRoad(${i})"`:''}><div class="rl"></div><div class="rd">${got?'✓':ok?'!':''}</div><div class="rs">Stage ${r.st}</div><div class="rc">${roadLabel(r)}</div>${st==='ready'?'<div class="rb">Claim</div>':''}</div>`;}
+ h+=`</div><div class="hint">Your best stage: <b>${S.best}</b>${S.tix&&(S.tix.u+S.tix.s+S.tix.p)?` · Summon tickets: ${S.tix.u?`${S.tix.u} undead `:''}${S.tix.s?`${S.tix.s} spell `:''}${S.tix.p?`${S.tix.p} pet`:''}`:''}</div>`;
+ return {t:'Crusade Road',sub:'Stage milestones',h,after:()=>{const R=document.getElementById('road');const tgt=R&&R.querySelector('.ready')||R&&R.querySelector('.lock');if(tgt)R.scrollLeft=Math.max(0,tgt.offsetLeft-R.clientWidth/2+48);}};};

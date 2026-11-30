@@ -27,9 +27,30 @@ button{font-family:inherit;color:inherit;border:0;background:none;padding:0;curs
 /* top bar */
 #top{top:calc(var(--sat) + 6px);left:6px;right:6px;display:flex;align-items:flex-start;gap:6px;pointer-events:none}
 #top>*{pointer-events:auto}
-#gearB{width:38px;height:38px;padding:0;display:grid;place-items:center}
-#gearB img{width:22px;height:22px}
-#stagePill{flex:1;text-align:center;margin-top:-2px}
+#gearB,#trophyB{width:38px;height:38px;padding:0;display:grid;place-items:center}
+#gearB img,#trophyB img{width:22px;height:22px}
+#trophyB .dot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid var(--ink);display:none;box-shadow:0 0 6px var(--red)}
+#trophyB.alert .dot{display:block}
+.ach-t{display:inline-block;font-size:11px;font-weight:700;color:var(--gold);margin-left:4px}
+.li.done{opacity:.6}
+#stagePill{flex:1;text-align:center;margin-top:-2px;position:relative;cursor:pointer}
+#stagePill .dot{position:absolute;top:18px;right:18%;width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid var(--ink);display:none;box-shadow:0 0 6px var(--red)}
+#stagePill.alert .dot{display:block}
+.road{display:flex;overflow-x:auto;padding:12px 6px 14px;margin:0 -6px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.rn{flex:none;width:96px;text-align:center;position:relative;padding-top:4px}
+.rn .rl{position:absolute;top:18px;left:0;right:0;height:5px;background:#2a1a3e;border-top:1px solid #000;border-bottom:1px solid #000}
+.rn.got .rl,.rn.ready .rl{background:linear-gradient(90deg,var(--grn2),var(--grn))}
+.rn .rd{position:relative;margin:0 auto;width:30px;height:30px;border-radius:50%;background:#2a1a3e;border:3px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff}
+.rn.big .rd{width:36px;height:36px;margin-top:-3px;background:#4a2a6e}
+.rn.got .rd{background:var(--grn2)}
+.rn.ready .rd{background:var(--gold);color:#2a1a04;animation:pul2 1s infinite;box-shadow:0 0 12px var(--gold)}
+@keyframes pul2{50%{transform:scale(1.15)}}
+.rn .rs{font-size:12px;font-weight:600;margin-top:6px}
+.rn .rc{margin:6px 6px 0;background:rgba(13,7,20,.6);border:2px solid #2a1a3e;border-radius:9px;padding:6px 2px;font-size:12.5px;font-weight:600;line-height:1.55}
+.rn.ready .rc{border-color:var(--gold);box-shadow:0 0 10px rgba(242,207,104,.35)}
+.rn.got .rc{opacity:.45}
+.rn.lock .rc{opacity:.75}
+.rn .rb{margin:6px 10px 0;background:linear-gradient(#58c44a,#2a8a30);border:2px solid var(--ink);border-radius:7px;font-size:13px;font-weight:700;color:#08140a;padding:3px 0}
 #dots{display:flex;align-items:center;justify-content:center;gap:0;margin:2px auto 0;width:160px}
 #dots i{flex:1;height:4px;background:#2a1a3e;border-top:1px solid #000;border-bottom:1px solid #000}
 #dots b{width:12px;height:12px;border:2px solid var(--ink);background:#2a1a3e;transform:rotate(45deg);flex:none;margin:0 -1px}
@@ -173,7 +194,7 @@ textarea{width:100%;height:90px;background:#0d0714;color:var(--bone);border:2px 
 <canvas id="cv"></canvas><div id="vig"></div>
 <div id="load"><div><img id="ldImg"><h1>LICH LORD</h1><p>Idle Undead</p></div></div>
 <div id="top" class="ui">
- <button id="gearB" class="pbtn"></button>
+ <button id="gearB" class="pbtn"></button><button id="trophyB" class="pbtn"><i class="dot"></i></button>
  <div id="stagePill"><div id="dots"></div><div id="stageTx">Stage 1-1</div><div id="biomeTx"></div></div>
  <div id="curr"></div>
 </div>
@@ -4378,6 +4399,10 @@ book(c,K){F(c,'M2.6 2 L12.6 2 C13.4 2 13.8 2.6 13.8 3.4 L13.8 14.6 L3.6 14.6 C3 
  F(c,'M3.6 12.6 L13.8 12.6 L13.8 14.6 L3.6 14.6Z','#efe6cc',0.4);c.save();c.shadowColor='#8dff6e';c.shadowBlur=4*K;c.lineWidth=0.9;c.strokeStyle='#8dff6e';c.beginPath();c.arc(8.4,7.2,2.6,0,7);c.stroke();ST(c,'M8.4 4.6 L8.4 9.8 M5.8 7.2 L11 7.2','#8dff6e',0.6);c.restore();},
 scroll(c,K){F(c,'M3.6 2.4 L12.4 2.4 L12.4 13.6 L3.6 13.6Z',lg(c,0,2,0,14,'#fbf3dc','#d8c8a0'),0.7);E(c,3.6,2.6,1.4,1.4,'#c8b080',0.6);E(c,12.4,13.4,1.4,1.4,'#c8b080',0.6);
  for(let i=0;i<4;i++){c.fillStyle='#8a7a5a';c.fillRect(5,5+i*2,6-(i%2)*2,0.7);}},
+trophy(c,K){F(c,'M4 1.6 L12 1.6 L12 6 C12 8.6 10.2 10.2 8 10.2 C5.8 10.2 4 8.6 4 6Z',lg(c,0,1,0,10,'#fff6c8','#f2cf68','#b8862a'),0.8);
+ ST(c,'M4 3 C1.4 3 1.4 7 4.6 7.6',OUT,1.6);ST(c,'M4 3 C1.4 3 1.4 7 4.6 7.6','#f2cf68',0.8);ST(c,'M12 3 C14.6 3 14.6 7 11.4 7.6',OUT,1.6);ST(c,'M12 3 C14.6 3 14.6 7 11.4 7.6','#f2cf68',0.8);
+ F(c,'M7 10 L9 10 L9.4 12.6 L6.6 12.6Z',lg(c,0,10,0,13,'#f2cf68','#a9741c'),0.5);F(c,'M4.4 12.6 L11.6 12.6 L11.6 14.8 L4.4 14.8Z',lg(c,0,12,0,15,'#6a35a0','#3d1f61'),0.6);
+ F(c,'M5.4 2.6 L6.6 2.6 L6 7Z','rgba(255,255,255,0.7)',0);c.save();c.shadowColor='#8dff6e';c.shadowBlur=3*K;E(c,8,5.4,1.2,1.2,'#8dff6e',0.3);c.restore();},
 cal(c,K){F(c,'M1.8 3.2 L14.2 3.2 L14.2 14.6 L1.8 14.6Z',lg(c,0,3,0,15,'#fbf3dc','#d8c8a0'),0.8);F(c,'M1.8 3.2 L14.2 3.2 L14.2 6.4 L1.8 6.4Z',lg(c,0,3,0,6,'#b48aff','#6a35a0'),0.6);
  ST(c,'M5 1.4 L5 4.6',OUT,1.4);ST(c,'M11 1.4 L11 4.6',OUT,1.4);c.save();c.shadowColor='#8dff6e';c.shadowBlur=3*K;ST(c,'M5.6 10.4 L7.4 12.2 L10.8 8.4','#2fd15a',1.2);c.restore();},
 boss(c,K){F(c,'M3 5.2 L4 1.4 L6 3.6 L8 0.6 L10 3.6 L12 1.4 L13 5.2Z',lg(c,0,0,0,5,'#fff1a8','#c08a24'),0.6);
@@ -4441,7 +4466,7 @@ function newState(){
   col:{u:{},s:{},p:{}},
   set:{vib:true,eco:false},
   last:Date.now(),shopFree:'',pactClaim:false,
-  stats:{kills:0},tut:0};
+  stats:{kills:0},ach:{},road:{},tix:{u:0,s:0,p:0},tut:0};
 }
 let S;
 function loadState(){
@@ -4471,7 +4496,7 @@ function enemyHp(idx){return B.hpBase*Math.pow(B.hpGrow,idx)*Math.exp(B.hpCurve*
 function killCoins(idx){return B.coinBase*Math.pow(B.coinGrow,idx);}
 function slotOpen(kind,i){const req=kind==='u'?B.slotUnlock:kind==='s'?B.spellUnlock:B.petUnlock;return S.best>=req[i];}
 function record(kind,it){const c=S.col[kind];c[it.t]=Math.max(c[it.t]??-1,it.g);}
-function mprog(k,n=1){if(S.miss.date!==today()){S.miss={date:today(),p:{},c:{}};}S.miss.p[k]=(S.miss.p[k]||0)+n;}
+function mprog(k,n=1){if(S.miss.date!==today()){S.miss={date:today(),p:{},c:{}};}S.miss.p[k]=(S.miss.p[k]||0)+n;if(k!=='kill')S.stats[k]=(S.stats[k]||0)+n;}
 
 // ===== Battle engine & renderer =====
 const cv=document.getElementById('cv');
@@ -4614,7 +4639,7 @@ function nextWave(){W.wave++;const idx=Math.floor(W.wave*1.6);const n=Math.min(2
 }
 function endMode(win){
  if(W.result)return;let r={win,mode:W.mode};
- if(W.mode==='wb'){const lv=W.bossLv;r.lv=lv;S.wb.best=Math.max(S.wb.best,lv);const newSeals=sealsFor(lv)-sealsFor(S.wb.claimed);if(newSeals>0){S.seals+=newSeals;r.seals=newSeals;S.wb.claimed=Math.max(S.wb.claimed,lv);}}
+ if(W.mode==='wb'){const lv=W.bossLv;r.lv=lv;S.wb.best=Math.max(S.wb.best,lv);S.stats.wbBest=Math.max(S.stats.wbBest||0,lv);const newSeals=sealsFor(lv)-sealsFor(S.wb.claimed);if(newSeals>0){S.seals+=newSeals;r.seals=newSeals;S.wb.claimed=Math.max(S.wb.claimed,lv);}}
  if(W.mode==='bl'&&win){r.gems=100+5*S.bl;S.gems+=r.gems;r.n=S.bl;S.bl++;}
  if(W.mode==='lvl'&&win){r.gems=30+S.lvl;S.gems+=r.gems;r.n=S.lvl;S.lvl++;}
  if(W.mode==='wave'){r.wave=W.wave-1;S.wave.best=Math.max(S.wave.best,r.wave);let g=0;while(S.wave.ms+5<=r.wave){S.wave.ms+=5;g+=40+S.wave.ms*4;}if(g){S.gems+=g;r.gems=g;}}
@@ -4981,6 +5006,8 @@ function curPop(id){const e=$('#'+id);if(e){e.classList.remove('pop');void e.off
 // ---------- Build static HUD ----------
 UI.init=function(){
  $('#gearB').innerHTML=ic('gear');$('#gearB').onclick=()=>UI.open('settings');
+ $('#trophyB').insertAdjacentHTML('afterbegin',ic('trophy'));$('#trophyB').onclick=()=>UI.open('ach');
+ $('#stagePill').onclick=()=>UI.open('road');$('#stagePill').insertAdjacentHTML('beforeend','<i class="dot"></i>');
  $('#ldImg').src=ICON.s_lich;
  $('#curr').innerHTML=`<div class="cur num" id="cCoin">${ic('coin')}<span></span></div><div class="cur num" id="cGem">${ic('gem')}<span></span></div>`;
  $('#cGem').onclick=()=>UI.open('shop');
@@ -5034,6 +5061,8 @@ UI.tick=function(){
  $('#ritB span').textContent=ritualOn()?fmtT((S.ritualEnd-Date.now())/1000):'x4';$('#ritB').classList.toggle('on',ritualOn());
  // alerts
  $('#sb_login').classList.toggle('alert',S.login.last!==today());
+ $('#trophyB').classList.toggle('alert',achClaimable()>0);
+ $('#stagePill').classList.toggle('alert',roadClaimable()>0);
  $('#sb_miss').classList.toggle('alert',missClaimable()>0);
  $('#sb_shop').classList.toggle('alert',S.shopFree!==today());
  $('#sb_rebirth').classList.toggle('alert',S.maxStage>=B.rbMin&&B.souls(S.maxStage)>=Math.max(10,B.rbUp[0].cost(S.rb.rp)));
@@ -5146,6 +5175,7 @@ SCREENS.gear=(k)=>{
  <button class="pbtn" onclick="UI.open('col','${k}')">Book</button>
  <span style="flex:1"></span>
  <span class="tog ${S.pk.merge&&S.am[k]?'on':''}" onclick="if(!S.pk.merge){toast('Unlock Auto Merge in the Shop');return}S.am['${k}']=!S.am['${k}'];UI.rr()"><span>Auto</span><i></i></span></div>
+ ${(S.tix&&S.tix[k])?`<button class="pbtn go" style="width:100%;margin-top:10px" onclick="summon('${k}',${Math.min(10,S.tix[k])},true)">Free summon ×${Math.min(10,S.tix[k])} <small>(${S.tix[k]} tickets)</small></button>`:''}
  <div class="row" style="margin-top:10px"><button class="pbtn gold" style="flex:1" onclick="summon('${k}',1)">Summon ${ic('gem')} 100</button><button class="pbtn gold" style="flex:1" onclick="summon('${k}',10)">Summon x10 ${ic('gem')} 900</button></div>
  <div class="hint">Summons are always ${GRADES[0].n}. Merge two of a grade to raise it. Gems: <b>${fmt(S.gems)}</b></div>`;
  return {t:KN[k],sub:k==='u'?'Your army of the dead':k==='s'?'Tap a spell slot in battle to cast':'Pets collect coins and grant boons',h,after:()=>bindGear(k)};
@@ -5171,13 +5201,13 @@ function mergeAll(k,silent){const inv=S.inv[k];let n=0;
  for(let g=0;g<MAXG;g++){let idx=[];inv.forEach((it,i)=>{if(it&&it.g===g)idx.push(i);});
   while(idx.length>=2){const a=idx.shift(),b=idx.shift();inv[a].g++;record(k,inv[a]);inv[b]=null;n++;mprog('merge');}}
  if(n&&!silent)toast(`Merged ${n} time${n>1?'s':''}`);return n;}
-function summon(k,n){const cost=n===10?900:100;if(S.gems<cost){toast('Not enough gems');return;}
+function summon(k,n,tix){const cost=tix?0:n===10?900:100;if(!S.tix)S.tix={u:0,s:0,p:0};if(tix){n=Math.min(n,S.tix[k]);if(n<=0)return;}else if(S.gems<cost){toast('Not enough gems');return;}
  const inv=S.inv[k];const free=inv.filter(x=>!x).length;if(free<n){if(S.am[k]&&S.pk.merge)mergeAll(k,true);if(inv.filter(x=>!x).length<n){toast('Bag full: merge or vault some first');UI.rr();return;}}
- S.gems-=cost;mprog('summon',n);const got=[];const pool=(k==='u'?UNDEAD:k==='s'?SPELLS:PETS).length;
+ if(tix)S.tix[k]-=n;else S.gems-=cost;mprog('summon',n);const got=[];const pool=(k==='u'?UNDEAD:k==='s'?SPELLS:PETS).length;
  for(let j=0;j<n;j++){const it={t:Math.floor(Math.random()*pool),g:0};const i=inv.indexOf(null);inv[i]=it;record(k,it);got.push(it);}
  if(S.pk.merge&&S.am[k])mergeAll(k,true);
  UI.sel=null;UI.open('reveal',{k,got});vib(25);}
-SCREENS.reveal=({k,got})=>({mid:1,t:'Summoned!',h:`<div class="reveal">${got.map((it,i)=>itHtml(k,it,`style="animation-delay:${i*0.07}s"`)).join('')}</div><div class="row"><button class="pbtn gold" style="flex:1" onclick="summon('${k}',${got.length})">Again</button><button class="pbtn go" style="flex:1" onclick="UI.open('gear','${k}')">OK</button></div>`});
+SCREENS.reveal=({k,got})=>({mid:1,t:'Summoned!',h:`<div class="reveal">${got.map((it,i)=>itHtml(k,it,`style="animation-delay:${i*0.07}s"`)).join('')}</div><div class="row"><button class="pbtn gold" style="flex:1" onclick="${S.tix&&S.tix[k]?`summon('${k}',Math.min(10,S.tix['${k}']),true)`:`summon('${k}',${got.length})`}">${S.tix&&S.tix[k]?'Use ticket':'Again'}</button><button class="pbtn go" style="flex:1" onclick="UI.open('gear','${k}')">OK</button></div>`});
 SCREENS.vault=(k)=>{const v=S.vault[k],inv=S.inv[k],open=S.vaultOpen[k];const sel=UI.sel;
  let h=`<div class="hint">Items in the vault are never auto-merged. Tap a bag item, then an empty vault slot. Tap a vault item to take it out.</div><div class="sec"><h4>Vault</h4><div class="grid">`;
  v.forEach((it,i)=>{if(i>=open){h+=i===open?`<div class="cell lk" onclick="if(S.gems<50){toast('Not enough gems');return}S.gems-=50;S.vaultOpen['${k}']++;UI.rr()" style="background:#1f6b5f">${ic('gem')}<small>50</small></div>`:`<div class="cell lk">${ic('lock')}</div>`;return;}
@@ -5254,6 +5284,66 @@ SCREENS.offline=(o)=>({mid:1,t:'Welcome Back!',sub:fmtT(o.secs)+' away',h:`<div 
  <div class="lst"><div class="li"><div class="tx"><b>Power</b></div>Lv.${o.l0.p} › <b class="gt">Lv.${S.lv.p}</b></div><div class="li"><div class="tx"><b>Speed</b></div>Lv.${o.l0.s} › <b class="gt">Lv.${S.lv.s}</b></div><div class="li"><div class="tx"><b>Money</b></div>Lv.${o.l0.m} › <b class="gt">Lv.${S.lv.m}</b></div></div>
  <p style="text-align:center" class="big">${ic('coin')} +${fmt(o.coins)}</p><div class="hint">Offline progress won't pass your furthest stage. Cap: ${8+S.rb.rv}h</div>
  <button class="pbtn go" style="width:100%" onclick="UI.close()">Collect</button>`});
+
+// ---------- Achievements ----------
+const maxG=k=>Math.max(-1,...Object.values(S.col[k]||{}));
+const colCount=()=>['u','s','p'].reduce((n,k)=>n+Object.values(S.col[k]||{}).reduce((m,g)=>m+g+1,0),0);
+const ACH=[
+ {id:'kill',n:'Slayer',d:'Slay crusaders',ic:'s_foot',v:()=>S.stats.kills||0,t:[[1e3,30],[1e4,60],[1e5,120],[1e6,250],[1e7,500]]},
+ {id:'stage',n:'Deep Crusade',d:'Reach a stage',ic:'flag',v:()=>S.best,t:[[10,30],[25,60],[50,100],[75,160],[100,250],[150,400],[200,600]]},
+ {id:'reb',n:'Undying Cycle',d:'Rebirth',ic:'rebirth',v:()=>S.rebirths,t:[[1,50],[5,80],[10,120],[25,200],[50,300],[100,500]]},
+ {id:'gu',n:'Army of Darkness',d:'Raise an undead to a grade',ic:'s_knight',v:()=>maxG('u'),g:1,t:[[1,30],[3,80],[5,160],[7,300],[9,600]]},
+ {id:'gs',n:'Grimoire',d:'Raise a spell to a grade',ic:'book',v:()=>maxG('s'),g:1,t:[[1,30],[3,80],[5,160],[7,300],[9,600]]},
+ {id:'gp',n:'Beastmaster',d:'Raise a pet to a grade',ic:'s_hound',v:()=>maxG('p'),g:1,t:[[1,30],[3,80],[5,160],[7,300],[9,600]]},
+ {id:'book',n:'Book of the Dead',d:'Discover entries in the Book',ic:'scroll',v:colCount,t:[[10,30],[25,60],[50,120],[100,250],[150,400],[210,700]]},
+ {id:'sum',n:'Summoner',d:'Summon',ic:'gem',v:()=>S.stats.summon||0,t:[[10,30],[50,60],[200,120],[1000,300]]},
+ {id:'mrg',n:'Alchemist',d:'Merge items',ic:'s_skel',v:()=>S.stats.merge||0,t:[[25,30],[100,60],[500,150],[2500,400]]},
+ {id:'cast',n:'Spellweaver',d:'Cast spells',ic:'bolt',v:()=>S.stats.cast||0,t:[[100,30],[1000,60],[1e4,150],[5e4,300]]},
+ {id:'star',n:'Star Forger',d:'Total slot stars',ic:'star',v:()=>S.stars.u.concat(S.stars.s).reduce((a,b)=>a+b,0),t:[[1,40],[5,80],[10,150],[20,300],[40,600]]},
+ {id:'wb',n:'Bane of the Order',d:'Weekly Boss level reached',ic:'boss',v:()=>Math.max(S.stats.wbBest||0,S.wb.best||0),t:[[5,40],[10,80],[20,160],[35,300],[50,500]]},
+ {id:'wave',n:'Hold the Line',d:'Survive to a wave',ic:'wave',v:()=>S.wave.best,t:[[10,40],[25,80],[50,160],[100,300]]},
+ {id:'lvl',n:'Trialist',d:'Clear Levels',ic:'s_paladin',v:()=>S.lvl-1,t:[[5,30],[15,60],[30,120],[60,250],[100,400]]},
+ {id:'bl',n:'Bossbreaker',d:'Clear Boss Levels',ic:'bosslv',v:()=>S.bl-1,t:[[3,40],[10,100],[25,200],[50,400]]},
+ {id:'upg',n:'Ever Stronger',d:'Buy upgrades',ic:'s_zombie',v:()=>S.stats.upg||0,t:[[100,30],[1000,60],[5000,150],[2e4,300]]},
+ {id:'login',n:'Devotee',d:'Claim daily offerings',ic:'cal',v:()=>S.login.day,t:[[7,60],[30,200],[100,500]]},
+];
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII'];
+function achTier(a){return (S.ach||{})[a.id]||0;}
+function achReady(a){const k=achTier(a);return k<a.t.length&&a.v()>=a.t[k][0];}
+function achClaimable(){if(!S.ach)S.ach={};let n=0;for(const a of ACH)if(achReady(a))n++;return n;}
+function achGoal(a,g){return a.g?GRADES[g].n:fmt(g);}
+function claimAch(id,silent){const a=ACH.find(x=>x.id===id);if(!a||!achReady(a))return 0;const r=a.t[achTier(a)][1];S.ach[a.id]=achTier(a)+1;S.gems+=r;if(!silent){toast(`${a.n} ${ROMAN[achTier(a)-1]}: <b class="gt">+${r}</b> gems`);vib(25);UI.rr();}return r;}
+function claimAllAch(){let g=0;let guard=0;while(achClaimable()&&guard++<200)for(const a of ACH)g+=claimAch(a.id,true);if(g){toast(`Claimed <b class="gt">+${g}</b> gems`);vib(35);}UI.rr();}
+SCREENS.ach=()=>{if(!S.ach)S.ach={};const n=achClaimable();let done=0,total=0;
+ let h=n?`<button class="pbtn go" style="width:100%;margin-bottom:10px;font-size:16px" onclick="claimAllAch()">Claim all (${n})</button>`:'';
+ const list=ACH.map(a=>{const k=achTier(a),max=k>=a.t.length,ready=achReady(a);total+=a.t.length;done+=k;return {a,k,max,ready};})
+  .sort((x,y)=>(y.ready-x.ready)||(x.max-y.max));
+ h+='<div class="lst">';
+ for(const {a,k,max,ready} of list){const v=a.v();
+  if(max){h+=`<div class="li done"><div class="ii">${ic(a.ic)}</div><div class="tx"><b>${a.n}<span class="ach-t">${ROMAN[a.t.length-1]} ✓</span></b><span>${a.d}: complete</span></div></div>`;continue;}
+  const [goal,rw]=a.t[k];const prev=k?a.t[k-1][0]:0;const pct=a.g?Math.min(1,(Math.max(0,v)+1)/(goal+1)):Math.min(1,Math.max(0,(v-prev)/(goal-prev)));
+  h+=`<div class="li"><div class="ii">${ic(a.ic)}</div><div class="tx"><b>${a.n}<span class="ach-t">${ROMAN[k]}</span></b><span>${a.d}: ${a.g?`${v>=0?GRADES[Math.min(v,MAXG)].n:'none'} / ${achGoal(a,goal)}`:`${fmt(Math.max(0,v))} / ${fmt(goal)}`} · ${rw} gems</span><div class="bar"><i style="width:${pct*100}%"></i></div></div>
+   <button class="pbtn ${ready?'go':'off'}" onclick="claimAch('${a.id}')">${ready?'Claim':ic('gem')+' '+rw}</button></div>`;}
+ h+='</div>';
+ return {t:'Trophies',sub:`${done}/${total} tiers earned`,h};};
+
+// ---------- Crusade Road (stage reward track) ----------
+const ROAD_KIND=['u','s','p'];
+function roadNode(i){const st=(i+1)*10,n=i+1;const r={st,gems:40+20*n};
+ if(n%2===0)r.seals=15+8*n;if(n%3===0)r.tix={k:ROAD_KIND[(n/3-1)%3],n:5};if(n%5===0)r.souls=Math.max(10,Math.floor(B.souls(st)*0.08));return r;}
+function roadClaimable(){if(!S.road)S.road={};let n=0;for(let i=0;(i+1)*10<=S.best;i++)if(!S.road[i])n++;return n;}
+function roadLabel(r){const p=[`${ic('gem')}${r.gems}`];if(r.seals)p.push(`${ic('seal')}${r.seals}`);if(r.tix)p.push(`${ic(r.tix.k==='u'?'s_zombie':r.tix.k==='s'?'book':'s_hound')}×${r.tix.n}`);if(r.souls)p.push(`${ic('soul')}${fmt(r.souls)}`);return p.join('<br>');}
+function claimRoad(i,silent){if(!S.road)S.road={};const r=roadNode(i);if(S.road[i]||S.best<r.st)return null;S.road[i]=1;S.gems+=r.gems;if(r.seals)S.seals+=r.seals;if(r.souls)S.souls+=r.souls;if(r.tix){if(!S.tix)S.tix={u:0,s:0,p:0};S.tix[r.tix.k]+=r.tix.n;}
+ if(!silent){toast(`Stage ${r.st} rewards claimed!`);vib(30);UI.rr();}return r;}
+function claimAllRoad(){let c=0;for(let i=0;(i+1)*10<=S.best;i++)if(claimRoad(i,true))c++;if(c){toast(`Claimed ${c} reward${c>1?'s':''}`);vib(35);}UI.rr();}
+SCREENS.road=()=>{if(!S.road)S.road={};const reach=Math.floor(S.best/10);const last=Math.max(reach+6,10);const n=roadClaimable();
+ let h=`<div class="hint">Rewards for reaching new stages. Progress counts your best stage ever, so rebirth never resets it.</div>`;
+ if(n)h+=`<button class="pbtn go" style="width:100%;margin:6px 0 10px;font-size:16px" onclick="claimAllRoad()">Claim all (${n})</button>`;
+ h+=`<div class="road" id="road">`;
+ for(let i=0;i<last;i++){const r=roadNode(i);const got=S.road[i],ok=S.best>=r.st;const st=got?'got':ok?'ready':'lock';const big=(i+1)%5===0;
+  h+=`<div class="rn ${st} ${big?'big':''}" ${st==='ready'?`onclick="claimRoad(${i})"`:''}><div class="rl"></div><div class="rd">${got?'✓':ok?'!':''}</div><div class="rs">Stage ${r.st}</div><div class="rc">${roadLabel(r)}</div>${st==='ready'?'<div class="rb">Claim</div>':''}</div>`;}
+ h+=`</div><div class="hint">Your best stage: <b>${S.best}</b>${S.tix&&(S.tix.u+S.tix.s+S.tix.p)?` · Summon tickets: ${S.tix.u?`${S.tix.u} undead `:''}${S.tix.s?`${S.tix.s} spell `:''}${S.tix.p?`${S.tix.p} pet`:''}`:''}</div>`;
+ return {t:'Crusade Road',sub:'Stage milestones',h,after:()=>{const R=document.getElementById('road');const tgt=R&&R.querySelector('.ready')||R&&R.querySelector('.lock');if(tgt)R.scrollLeft=Math.max(0,tgt.offsetLeft-R.clientWidth/2+48);}};};
 
 // ===== Boot & loop =====
 function offlineProgress(){

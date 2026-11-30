@@ -18,7 +18,7 @@ function newState(){
   col:{u:{},s:{},p:{}},
   set:{vib:true,eco:false},
   last:Date.now(),shopFree:'',pactClaim:false,
-  stats:{kills:0},tut:0};
+  stats:{kills:0},ach:{},road:{},tix:{u:0,s:0,p:0},tut:0};
 }
 let S;
 function loadState(){
@@ -48,4 +48,4 @@ function enemyHp(idx){return B.hpBase*Math.pow(B.hpGrow,idx)*Math.exp(B.hpCurve*
 function killCoins(idx){return B.coinBase*Math.pow(B.coinGrow,idx);}
 function slotOpen(kind,i){const req=kind==='u'?B.slotUnlock:kind==='s'?B.spellUnlock:B.petUnlock;return S.best>=req[i];}
 function record(kind,it){const c=S.col[kind];c[it.t]=Math.max(c[it.t]??-1,it.g);}
-function mprog(k,n=1){if(S.miss.date!==today()){S.miss={date:today(),p:{},c:{}};}S.miss.p[k]=(S.miss.p[k]||0)+n;}
+function mprog(k,n=1){if(S.miss.date!==today()){S.miss={date:today(),p:{},c:{}};}S.miss.p[k]=(S.miss.p[k]||0)+n;if(k!=='kill')S.stats[k]=(S.stats[k]||0)+n;}
