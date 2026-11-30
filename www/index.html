@@ -5184,22 +5184,24 @@ function bindGear(k){
  document.querySelectorAll('#mod [data-i]').forEach(e=>e.onclick=()=>tapInv(k,+e.dataset.i));
  document.querySelectorAll('#mod [data-e]').forEach(e=>e.onclick=()=>tapEq(k,+e.dataset.e));
 }
+function mergeUp(k,it){it.g++;const pool=(k==='u'?UNDEAD:k==='s'?SPELLS:PETS).length;it.t=Math.floor(Math.random()*pool);record(k,it);mprog('merge');return it;}
+function mergedMsg(k,it){return `Merged into <b style="color:${GRADES[it.g].c}">${GRADES[it.g].n} ${itemName(k,it.t)}</b>!`;}
 function tapInv(k,i){const inv=S.inv[k],eq=S.eq[k],sel=UI.sel,it=inv[i];
- if(sel&&sel.i!=null&&sel.i!==i&&it&&inv[sel.i]&&inv[sel.i].g===it.g&&it.g<MAXG){it.g++;inv[sel.i]=null;record(k,it);mprog('merge');UI.sel=null;vib(20);toast(`Merged into <b style="color:${GRADES[it.g].c}">${GRADES[it.g].n}</b>!`);}
- else if(sel&&sel.e!=null){const e=eq[sel.e];if(it&&e&&it.g===e.g&&e.g<MAXG){e.g++;inv[i]=null;record(k,e);mprog('merge');vib(20);toast(`Merged into <b style="color:${GRADES[e.g].c}">${GRADES[e.g].n}</b>!`);}
+ if(sel&&sel.i!=null&&sel.i!==i&&it&&inv[sel.i]&&inv[sel.i].g===it.g&&it.g<MAXG){mergeUp(k,it);inv[sel.i]=null;UI.sel=null;vib(20);toast(mergedMsg(k,it));}
+ else if(sel&&sel.e!=null){const e=eq[sel.e];if(it&&e&&it.g===e.g&&e.g<MAXG){mergeUp(k,e);inv[i]=null;vib(20);toast(mergedMsg(k,e));}
   else if(k==='u'&&eq.filter(Boolean).length<=1&&!it){toast('Keep at least one undead');}
   else{inv[i]=e;eq[sel.e]=it||null;}UI.sel=null;afterEq(k);}
  else if(it)UI.sel=sel&&sel.i===i?null:{i};else UI.sel=null;
  UI.rr();}
 function tapEq(k,e){const inv=S.inv[k],eq=S.eq[k],sel=UI.sel;if(!slotOpen(k,e))return;
- if(sel&&sel.i!=null){const it=inv[sel.i];if(it&&eq[e]&&eq[e].g===it.g&&it.g<MAXG){eq[e].g++;inv[sel.i]=null;record(k,eq[e]);mprog('merge');vib(20);toast(`Merged into <b style="color:${GRADES[eq[e].g].c}">${GRADES[eq[e].g].n}</b>!`);}else{inv[sel.i]=eq[e];eq[e]=it;}UI.sel=null;afterEq(k);}
+ if(sel&&sel.i!=null){const it=inv[sel.i];if(it&&eq[e]&&eq[e].g===it.g&&it.g<MAXG){mergeUp(k,eq[e]);inv[sel.i]=null;vib(20);toast(mergedMsg(k,eq[e]));}else{inv[sel.i]=eq[e];eq[e]=it;}UI.sel=null;afterEq(k);}
  else if(sel&&sel.e!=null&&sel.e!==e){const t=eq[e];eq[e]=eq[sel.e];eq[sel.e]=t;UI.sel=null;afterEq(k);}
  else UI.sel=eq[e]?(sel&&sel.e===e?null:{e}):null;
  UI.rr();}
 function afterEq(k){if(k==='u'||k==='p')buildSquad();UI.dirty=true;}
 function mergeAll(k,silent){const inv=S.inv[k];let n=0;
  for(let g=0;g<MAXG;g++){let idx=[];inv.forEach((it,i)=>{if(it&&it.g===g)idx.push(i);});
-  while(idx.length>=2){const a=idx.shift(),b=idx.shift();inv[a].g++;record(k,inv[a]);inv[b]=null;n++;mprog('merge');}}
+  while(idx.length>=2){const a=idx.shift(),b=idx.shift();mergeUp(k,inv[a]);inv[b]=null;n++;}}
  if(n&&!silent)toast(`Merged ${n} time${n>1?'s':''}`);return n;}
 function summon(k,n,tix){const cost=tix?0:n===10?900:100;if(!S.tix)S.tix={u:0,s:0,p:0};if(tix){n=Math.min(n,S.tix[k]);if(n<=0)return;}else if(S.gems<cost){toast('Not enough gems');return;}
  const inv=S.inv[k];const free=inv.filter(x=>!x).length;if(free<n){if(S.am[k]&&S.pk.merge)mergeAll(k,true);if(inv.filter(x=>!x).length<n){toast('Bag full: merge or vault some first');UI.rr();return;}}
